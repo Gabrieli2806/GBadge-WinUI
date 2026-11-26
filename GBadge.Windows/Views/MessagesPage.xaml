@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Page x:Class="GBadge.Windows.Views.MessagesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:GBadge.Windows.Views"
+    xmlns:controls="using:GBadge.Windows.Controls">
+
+    <Page.Resources>
+        <!-- One menu for every slot row; Opening reads which row it was opened on. -->
+        <MenuFlyout x:Key="SlotMenu" Opening="SlotMenu_Opening">
+            <MenuFlyoutItem x:Uid="SlotMoveUp" Text="Move up" Click="SlotMoveUp_Click">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74A;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Uid="SlotMoveDown" Text="Move down" Click="SlotMoveDown_Click">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74B;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Uid="SlotDuplicate" Text="Duplicate" Click="SlotDuplicate_Click">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Uid="SlotClear" Text="Clear" Click="SlotClear_Click">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+    </Page.Resources>
+
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Modifiers="Control" Key="Enter" Invoked="SendAccelerator_Invoked" />
+    </Page.KeyboardAccelerators>
+
+    <ScrollViewer x:Name="PageScroller" Padding="36,24,36,24" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" HorizontalAlignment="Stretch" MaxWidth="1200">
+
+            <!-- Page title, the open design, file menu and the send button -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Style="{StaticResource PageIconTileStyle}">
+                    <FontIcon Glyph="&#xE8BD;" Style="{StaticResource PageIconGlyphStyle}" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock x:Uid="MessagesTitle" Text="Messages" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock x:Name="DesignNameText" Text="Untitled design" TextTrimming="CharacterEllipsis"
+                               Style="{StaticResource BodyTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <!-- Which badge a send goes to; a click opens the Badge page. -->
+                    <Button x:Name="DeviceChip" Click="DeviceChip_Click" Padding="10,6" CornerRadius="16"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse x:Name="DeviceDot" Width="8" Height="8" VerticalAlignment="Center" />
+                            <TextBlock x:Name="DeviceText" Text="No badge" MaxWidth="180" TextTrimming="CharacterEllipsis"
+                                       Style="{StaticResource ChipTextStyle}" />
+                        </StackPanel>
+                    </Button>
+
+                    <DropDownButton x:Name="FileButton" Padding="12,9">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8A5;" FontSize="16" />
+                            <TextBlock x:Uid="FileMenu" Text="Design" />
+                        </StackPanel>
+                        <DropDownButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuFlyoutItem x:Uid="MenuNew" Text="New design" Click="New_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE710;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="MenuOpen" Text="Open…" Click="Open_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE838;" /></MenuFlyoutItem.Icon>
+                                    <MenuFlyoutItem.KeyboardAccelerators>
+                                        <KeyboardAccelerator Modifiers="Control" Key="O" />
+                                    </MenuFlyoutItem.KeyboardAccelerators>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="MenuSave" Text="Save" Click="Save_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74E;" /></MenuFlyoutItem.Icon>
+                                    <MenuFlyoutItem.KeyboardAccelerators>
+                                        <KeyboardAccelerator Modifiers="Control" Key="S" />
+                                    </MenuFlyoutItem.KeyboardAccelerators>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Uid="MenuSaveAs" Text="Save as…" Click="SaveAs_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE792;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutSubItem x:Uid="MenuExamples" Text="Examples">
+                                    <MenuFlyoutSubItem.Icon><FontIcon Glyph="&#xE734;" /></MenuFlyoutSubItem.Icon>
+                                    <MenuFlyoutItem x:Uid="ExampleHello" Text="Hello" Tag="hello" Click="Example_Click" />
+                                    <MenuFlyoutItem x:Uid="ExampleNameTag" Text="Name tag" Tag="name" Click="Example_Click" />
+                                    <MenuFlyoutItem x:Uid="ExampleHeart" Text="Beating heart" Tag="heart" Click="Example_Click" />
+                                    <MenuFlyoutItem x:Uid="ExampleParty" Text="Party" Tag="party" Click="Example_Click" />
+                                </MenuFlyoutSubItem>
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+
+                    <Button x:Name="SendButton" Style="{StaticResource PrimaryAction}" Click="Send_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE724;" FontSize="16" />
+                            <TextBlock x:Uid="SendButtonText" Text="Send to badge" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <InfoBar x:Name="ResultBar" IsOpen="False" IsClosable="True">
+                <InfoBar.ActionButton>
+                    <HyperlinkButton x:Name="ResultAction" x:Uid="ResultTroubleshoot" Content="Help with the badge"
+                                     Click="Troubleshoot_Click" Visibility="Collapsed" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!-- The live preview, as the badge will play it -->
+            <Border Style="{StaticResource CardStyle}" Padding="20">
+                <StackPanel Spacing="14">
+                    <Border Style="{StaticResource LedPanelStyle}" HorizontalAlignment="Stretch">
+                        <controls:LedDisplay x:Name="Preview" MaxWidth="980" HorizontalAlignment="Center" />
+                    </Border>
+
+                    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="12">
+                        <Button x:Name="PlayButton" Click="Play_Click" Padding="10,8">
+                            <FontIcon x:Name="PlayGlyph" Glyph="&#xE769;" FontSize="16" />
+                        </Button>
+                        <!-- Matches the preview to the badge in hand: what it can play, when it starts, how fast. -->
+                        <DropDownButton x:Name="SyncButton" Grid.Column="1" Padding="10,8">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE916;" FontSize="16" />
+                                <TextBlock x:Uid="SyncButtonText" Text="Sync" />
+                            </StackPanel>
+                            <DropDownButton.Flyout>
+                                <Flyout x:Name="SyncFlyout" Placement="BottomEdgeAlignedLeft">
+                                    <StackPanel Spacing="10" Width="320">
+                                        <TextBlock x:Uid="SyncTitle" Text="Sync the preview with the badge" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock x:Name="SyncBadgeText" Style="{StaticResource SecondaryCaptionStyle}" TextWrapping="Wrap" />
+                                        <TextBlock x:Uid="SyncHint" TextWrapping="Wrap" Style="{StaticResource SecondaryCaptionStyle}"
+                                                   Text="The preview already plays only what this badge can do. To match the speed: send, watch the badge and the preview side by side, and move the slider until they scroll together. Sending again restarts both at the same moment." />
+                                        <Slider x:Name="SyncSlider" x:Uid="SyncSlider" Header="Preview speed" Minimum="50" Maximum="200"
+                                                StepFrequency="1" TickFrequency="25" TickPlacement="BottomRight" ValueChanged="SyncSlider_ValueChanged" />
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                            <Button x:Uid="SyncSend" Content="Send and restart" Style="{StaticResource AccentButtonStyle}"
+                                                    HorizontalAlignment="Stretch" Click="SyncSend_Click" />
+                                            <Button x:Uid="SyncReset" Grid.Column="1" Content="Reset" HorizontalAlignment="Stretch" Click="SyncReset_Click" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Flyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
+                        <ToggleSwitch x:Name="PlayAllToggle" x:Uid="PlayAllToggle" Grid.Column="2"
+                                      OnContent="Play all messages" OffContent="Play all messages"
+                                      Toggled="PlayAll_Toggled" />
+                        <StackPanel Grid.Column="4" Spacing="4" VerticalAlignment="Center" MinWidth="200">
+                            <TextBlock x:Name="CapacityText" Text="" HorizontalAlignment="Right"
+                                       Style="{StaticResource SecondaryCaptionStyle}" />
+                            <ProgressBar x:Name="CapacityBar" Maximum="1" Value="0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ProgressBar x:Name="SendProgress" Maximum="1" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
+            <!-- Slots on the left, the selected message on the right -->
+            <Grid x:Name="EditorGrid" ColumnSpacing="16" RowSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="SlotsColumn" Width="300" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border x:Name="SlotsCard" Style="{StaticResource CardStyle}" Padding="8" VerticalAlignment="Top">
+                    <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="8,6,8,4">
+                            <FontIcon Glyph="&#xE8FD;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock x:Uid="SlotsHeader" Grid.Column="1" Text="ON THE BADGE" Style="{StaticResource SectionHeaderTextStyle}" />
+                        </Grid>
+                        <ListView x:Name="SlotList" SelectionMode="Single" SelectionChanged="SlotList_SelectionChanged"
+                                  CanReorderItems="False">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="views:SlotItem">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="0,8" Opacity="{x:Bind Opacity, Mode=OneWay}"
+                                          ContextFlyout="{StaticResource SlotMenu}">
+
+                                        <Grid Width="28" Height="28" VerticalAlignment="Top">
+                                            <Ellipse Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                                            <TextBlock Text="{x:Bind Number}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       FontWeight="SemiBold" FontSize="13"
+                                                       Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                                        </Grid>
+                                        <StackPanel Grid.Column="1" Spacing="5">
+                                            <Border Background="{StaticResource LedPanelBrush}" CornerRadius="4" Padding="4"
+                                                    HorizontalAlignment="Left">
+                                                <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Width="176" Height="44" Stretch="Uniform" />
+                                            </Border>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                <TextBlock Text="{x:Bind Title, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                                                           Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                                <FontIcon Grid.Column="1" Glyph="&#xE768;" FontSize="12"
+                                                          Visibility="{x:Bind PlayingVisibility, Mode=OneWay}"
+                                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                            </Grid>
+                                            <TextBlock Text="{x:Bind Subtitle, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                                                       Style="{StaticResource SecondaryCaptionStyle}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock x:Uid="SlotsHint" Margin="8,4,8,6" Style="{StaticResource SecondaryCaptionStyle}"
+                                   Text="Empty slots are skipped. The badge plays the rest in order; its button steps through them." />
+                    </StackPanel>
+                </Border>
+
+                <!-- The selected message -->
+                <StackPanel x:Name="EditorPanel" Grid.Column="1" Spacing="12">
+                    <Border Style="{StaticResource CardStyle}" Padding="20">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <TextBlock x:Name="SlotTitle" Text="Message 1" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+                                <SelectorBar x:Name="KindSelector" Grid.Column="1" SelectionChanged="KindSelector_SelectionChanged">
+                                    <SelectorBarItem x:Name="TextKindItem" x:Uid="KindText" Text="Text">
+                                        <SelectorBarItem.Icon><FontIcon Glyph="&#xE8D2;" /></SelectorBarItem.Icon>
+                                    </SelectorBarItem>
+                                    <SelectorBarItem x:Name="DrawingKindItem" x:Uid="KindDrawing" Text="Drawing">
+                                        <SelectorBarItem.Icon><FontIcon Glyph="&#xE76D;" /></SelectorBarItem.Icon>
+                                    </SelectorBarItem>
+                                </SelectorBar>
+                            </Grid>
+
+                            <!-- Text -->
+                            <StackPanel x:Name="TextPanel" Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBox x:Name="MessageText" x:Uid="MessageTextBox" PlaceholderText="Type your message"
+                                             FontSize="16" TextChanged="MessageText_TextChanged" />
+                                    <DropDownButton x:Name="IconButton" Grid.Column="1" Padding="10,8">
+                                        <FontIcon Glyph="&#xE76E;" FontSize="16" />
+                                        <DropDownButton.Flyout>
+                                            <Flyout x:Name="IconFlyout" Placement="BottomEdgeAlignedRight">
+                                                <StackPanel Spacing="8" Width="300">
+                                                    <TextBlock x:Uid="IconsTitle" Text="Insert an icon" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                                    <GridView x:Name="IconGrid" SelectionMode="None" IsItemClickEnabled="True" ItemClick="IconGrid_ItemClick" />
+                                                    <TextBlock x:Uid="IconsHint" Style="{StaticResource SecondaryCaptionStyle}"
+                                                               Text="Icons are written as :name: in the text. Pasting ♥, ★ or 🙂 works too." />
+                                                </StackPanel>
+                                            </Flyout>
+                                        </DropDownButton.Flyout>
+                                    </DropDownButton>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12" RowSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="FontCombo" x:Uid="FontCombo" Header="Font" HorizontalAlignment="Stretch"
+                                              SelectionChanged="FontCombo_SelectionChanged" />
+                                    <NumberBox x:Name="FontSizeBox" x:Uid="FontSizeBox" Grid.Column="1" Header="Size (px)" Width="120"
+                                               Minimum="6" Maximum="32" SpinButtonPlacementMode="Compact" ValueChanged="TextOption_ValueChanged" />
+                                    <NumberBox x:Name="OffsetBox" x:Uid="OffsetBox" Grid.Column="2" Header="Move down" Width="120"
+                                               Minimum="-8" Maximum="8" SpinButtonPlacementMode="Compact" ValueChanged="TextOption_ValueChanged" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ToggleButton x:Name="BoldToggle" Click="TextOption_Click" Padding="12,8" VerticalAlignment="Bottom">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE8DD;" FontSize="14" />
+                                            <TextBlock x:Uid="BoldText" Text="Bold" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                    <ToggleButton x:Name="InvertToggle" Click="TextOption_Click" Padding="12,8" VerticalAlignment="Bottom">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE706;" FontSize="14" />
+                                            <TextBlock x:Uid="InvertText" Text="Invert" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                    <NumberBox x:Name="SpacingBox" x:Uid="SpacingBox" Header="Letter spacing" Width="140"
+                                               Minimum="0" Maximum="4" SpinButtonPlacementMode="Compact" ValueChanged="TextOption_ValueChanged" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Drawing -->
+                            <StackPanel x:Name="DrawingPanel" Spacing="10" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <ToggleButton x:Name="PenTool" Style="{StaticResource ToolToggleStyle}" IsChecked="True" Click="PenTool_Click">
+                                        <FontIcon Glyph="&#xE76D;" FontSize="16" />
+                                    </ToggleButton>
+                                    <ToggleButton x:Name="EraserTool" Style="{StaticResource ToolToggleStyle}" Click="EraserTool_Click">
+                                        <FontIcon Glyph="&#xE75C;" FontSize="16" />
+                                    </ToggleButton>
+                                    <AppBarSeparator />
+                                    <Button x:Name="UndoButton" Style="{StaticResource ToolButtonStyle}" Click="Undo_Click">
+                                        <FontIcon Glyph="&#xE7A7;" FontSize="16" />
+                                        <Button.KeyboardAccelerators>
+                                            <KeyboardAccelerator Modifiers="Control" Key="Z" />
+                                        </Button.KeyboardAccelerators>
+                                    </Button>
+                                    <Button x:Name="RedoButton" Style="{StaticResource ToolButtonStyle}" Click="Redo_Click">
+                                        <FontIcon Glyph="&#xE7A6;" FontSize="16" />
+                                        <Button.KeyboardAccelerators>
+                                            <KeyboardAccelerator Modifiers="Control" Key="Y" />
+                                        </Button.KeyboardAccelerators>
+                                    </Button>
+                                    <AppBarSeparator />
+                                    <Button x:Name="ShiftLeftButton" Style="{StaticResource ToolButtonStyle}" Tag="left" Click="Shift_Click">
+                                        <FontIcon Glyph="&#xE72B;" FontSize="16" />
+                                    </Button>
+                                    <Button x:Name="ShiftRightButton" Style="{StaticResource ToolButtonStyle}" Tag="right" Click="Shift_Click">
+                                        <FontIcon Glyph="&#xE72A;" FontSize="16" />
+                                    </Button>
+                                    <Button x:Name="ShiftUpButton" Style="{StaticResource ToolButtonStyle}" Tag="up" Click="Shift_Click">
+                                        <FontIcon Glyph="&#xE74A;" FontSize="16" />
+                                    </Button>
+                                    <Button x:Name="ShiftDownButton" Style="{StaticResource ToolButtonStyle}" Tag="down" Click="Shift_Click">
+                                        <FontIcon Glyph="&#xE74B;" FontSize="16" />
+                                    </Button>
+                                    <AppBarSeparator />
+                                    <Button x:Name="InvertDrawingButton" Style="{StaticResource ToolButtonStyle}" Click="InvertDrawing_Click">
+                                        <FontIcon Glyph="&#xE706;" FontSize="16" />
+                                    </Button>
+                                    <Button x:Name="FlipButton" Style="{StaticResource ToolButtonStyle}" Click="Flip_Click">
+                                        <FontIcon Glyph="&#xE8AB;" FontSize="16" />
+                                    </Button>
+                                    <Button x:Name="ClearDrawingButton" Style="{StaticResource ToolButtonStyle}" Click="ClearDrawing_Click">
+                                        <FontIcon Glyph="&#xE894;" FontSize="16" />
+                                    </Button>
+                                </StackPanel>
+
+                                <ScrollViewer x:Name="EditorScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                              HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" Padding="0,0,0,12">
+                                    <Border Style="{StaticResource LedPanelStyle}" Padding="8" HorizontalAlignment="Left">
+                                        <controls:PixelEditor x:Name="Editor" />
+                                    </Border>
+                                </ScrollViewer>
+
+                                <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8">
+                                    <NumberBox x:Name="WidthBox" x:Uid="WidthBox" Header="Width (columns)" Width="160"
+                                               Minimum="1" Maximum="1500" SpinButtonPlacementMode="Compact" ValueChanged="Width_ValueChanged" />
+                                    <Button x:Name="AddFrameButton" Grid.Column="1" VerticalAlignment="Bottom" Click="AddFrame_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE710;" FontSize="14" />
+                                            <TextBlock x:Uid="AddFrameText" Text="Add frame" />
+                                        </StackPanel>
+                                    </Button>
+                                    <DropDownButton x:Name="ImportButton" Grid.Column="2" VerticalAlignment="Bottom">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE8B9;" FontSize="14" />
+                                            <TextBlock x:Uid="ImportText" Text="Import image" />
+                                        </StackPanel>
+                                        <DropDownButton.Flyout>
+                                            <Flyout x:Name="ImportFlyout">
+                                                <StackPanel Spacing="10" Width="280">
+                                                    <TextBlock x:Uid="ImportTitle" Text="Import a picture" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                                    <TextBlock x:Uid="ImportHint" Style="{StaticResource SecondaryCaptionStyle}"
+                                                               Text="PNG, JPG, BMP or GIF. It is scaled to 11 rows; an animated GIF becomes animation frames." />
+                                                    <Slider x:Name="ThresholdSlider" x:Uid="ThresholdSlider" Header="Threshold" Minimum="10" Maximum="245" Value="128" />
+                                                    <ToggleSwitch x:Name="DitherToggle" x:Uid="DitherToggle" Header="Dither (for photos)" />
+                                                    <ToggleSwitch x:Name="ImportInvertToggle" x:Uid="ImportInvertToggle" Header="Invert (dark pictures on light)" />
+                                                    <Button x:Uid="ChooseImage" Content="Choose a file…" Style="{StaticResource AccentButtonStyle}"
+                                                            HorizontalAlignment="Stretch" Click="Import_Click" />
+                                                </StackPanel>
+                                            </Flyout>
+                                        </DropDownButton.Flyout>
+                                    </DropDownButton>
+                                    <TextBlock x:Name="DrawingHint" Grid.Column="3" VerticalAlignment="Bottom" Margin="4,0,0,6"
+                                               TextWrapping="Wrap" Style="{StaticResource SecondaryCaptionStyle}" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- How it plays -->
+                    <Border Style="{StaticResource CardStyle}" Padding="20">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock x:Uid="EffectsHeader" Grid.Column="1" Text="HOW IT PLAYS" Style="{StaticResource SectionHeaderTextStyle}" />
+                            </Grid>
+                            <Grid ColumnSpacing="16" RowSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <ComboBox x:Name="ModeCombo" x:Uid="ModeCombo" Header="Effect" HorizontalAlignment="Stretch"
+                                          SelectionChanged="ModeCombo_SelectionChanged" />
+                                <Slider x:Name="SpeedSlider" x:Uid="SpeedSlider" Grid.Column="1" Header="Speed" Minimum="1" Maximum="8"
+                                        StepFrequency="1" SnapsTo="StepValues" TickFrequency="1" TickPlacement="BottomRight"
+                                        ValueChanged="Speed_ValueChanged" />
+                                <ToggleSwitch x:Name="FlashToggle" x:Uid="FlashToggle" Grid.Row="1" Header="Flash" Toggled="Effect_Toggled" />
+                                <ToggleSwitch x:Name="BorderToggle" x:Uid="BorderToggle" Grid.Row="1" Grid.Column="1" Header="Moving border" Toggled="Effect_Toggled" />
+                            </Grid>
+                            <!-- What the connected badge cannot do, so the preview is not taken for a promise. -->
+                            <InfoBar x:Name="EffectHint" Severity="Informational" IsOpen="False" IsClosable="False" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <Border Height="24" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Does not reference GBadge.Windows: a packaged WinUI app cannot be
+         loaded by a test host. The pure-logic sources are compiled in
+         instead (protocol, bitmap, font, renderer, preview). -->
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <RootNamespace>GBadge.Tests</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+        <PackageReference Include="System.Drawing.Common" Version="10.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Include="..\..\GBadge.Windows\Models\BadgeBitmap.cs" Link="Linked\BadgeBitmap.cs" />
+        <Compile Include="..\..\GBadge.Windows\Models\BadgeMessage.cs" Link="Linked\BadgeMessage.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\BadgeProtocol.cs" Link="Linked\BadgeProtocol.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\BadgeComposer.cs" Link="Linked\BadgeComposer.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\SerialBadgeProtocol.cs" Link="Linked\SerialBadgeProtocol.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\MiniLedProtocol.cs" Link="Linked\MiniLedProtocol.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\Pl2303Badge.cs" Link="Linked\Pl2303Badge.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Rendering\PixelFont.cs" Link="Linked\PixelFont.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Rendering\BadgeIcons.cs" Link="Linked\BadgeIcons.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Rendering\MessageRenderer.cs" Link="Linked\MessageRenderer.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Rendering\ImageImporter.cs" Link="Linked\ImageImporter.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Preview\BadgeAnimation.cs" Link="Linked\BadgeAnimation.cs" />
+    </ItemGroup>
+</Project>

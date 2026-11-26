@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Page x:Class="GBadge.Windows.Views.DevicePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Padding="36,24,36,24" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12" HorizontalAlignment="Stretch" MaxWidth="900">
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <Border Style="{StaticResource PageIconTileStyle}">
+                    <FontIcon Glyph="&#xE88E;" Style="{StaticResource PageIconGlyphStyle}" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock x:Uid="DeviceTitle" Text="Badge" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock x:Uid="DeviceSubtitle" Text="Connect the badge by USB or Bluetooth and choose where messages go"
+                               TextWrapping="Wrap" Style="{StaticResource BodyTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Grid>
+
+            <InfoBar x:Name="ResultBar" IsOpen="False" IsClosable="True" />
+
+            <!-- A badge Windows sees but cannot talk to: the PL2303 driver that refuses old chips. -->
+            <InfoBar x:Name="DriverBar" x:Uid="DriverBar" Severity="Warning" IsOpen="False" IsClosable="False"
+                     Title="The badge needs an older USB driver">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="UseWinUsbAction" Content="Use the Windows driver" Style="{StaticResource AccentButtonStyle}" Click="UseWinUsb_Click" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!-- Found badges -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,8,0,4">
+                <FontIcon Glyph="&#xE8EA;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock x:Uid="FoundSection" Grid.Column="1" Text="BADGES" Style="{StaticResource SectionHeaderTextStyle}" />
+                <Button x:Name="RefreshButton" Grid.Column="2" Click="Refresh_Click" Padding="10,6">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                        <TextBlock x:Uid="RefreshText" Text="Look again" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <Border Style="{StaticResource CardStyle}" Padding="8">
+                <StackPanel>
+                    <ListView x:Name="TargetList" SelectionMode="Single" SelectionChanged="TargetList_SelectionChanged" />
+                    <StackPanel x:Name="EmptyState" Spacing="6" Padding="12,16" Visibility="Collapsed">
+                        <TextBlock x:Uid="NoBadgeTitle" Text="No badge found yet" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Uid="NoBadgeBody" TextWrapping="Wrap" Style="{StaticResource SecondaryCaptionStyle}"
+                                   Text="Plug the badge in with a data USB cable, or switch it on and scan for Bluetooth. It appears here as soon as Windows sees it." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <FontIcon Glyph="&#xE702;" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Uid="BluetoothTitle" Text="Bluetooth badges" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="BluetoothStatus" Text="Badges that advertise as LSLED" Style="{StaticResource SecondaryCaptionStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <ProgressRing x:Name="ScanRing" Width="20" Height="20" IsActive="False" />
+                        <Button x:Name="ScanButton" x:Uid="ScanButton" Content="Scan" Click="Scan_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Only for PL2303 badges: which driver Windows uses for the chip. -->
+            <Border x:Name="DriverCard" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <FontIcon Glyph="&#xE964;" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Uid="DriverCardTitle" Text="USB driver for this badge" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Name="DriverCardStatus" Text="" Style="{StaticResource SecondaryCaptionStyle}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Uid="DriverCardBody" TextWrapping="Wrap" Style="{StaticResource SecondaryCaptionStyle}"
+                               Text="Badges with a Prolific PL2303 chip work best with Windows' own WinUSB driver: it is built into Windows, so nothing is downloaded, and GBadge drives the chip itself. Switching asks for administrator rights once and can be undone here." />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Uid="ProtocolTitle" Text="Protocol" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Uid="ProtocolDesc" TextWrapping="Wrap" Style="{StaticResource SecondaryCaptionStyle}"
+                                       Text="These badges come in two families that look the same. Automatic asks the badge which one it is." />
+                        </StackPanel>
+                        <ComboBox x:Name="ProtocolCombo" Grid.Column="1" Width="200" VerticalAlignment="Center" SelectionChanged="Protocol_SelectionChanged">
+                            <ComboBoxItem x:Uid="ProtocolAuto" Content="Automatic" Tag="Auto" />
+                            <ComboBoxItem Content="Mini LED (38400)" Tag="MiniLed" />
+                            <ComboBoxItem Content="B1248W (4800)" Tag="B1248" />
+                        </ComboBox>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="UseWinUsbButton" x:Uid="UseWinUsbButton" Content="Use the Windows driver (WinUSB)"
+                                Style="{StaticResource AccentButtonStyle}" Click="UseWinUsb_Click" />
+                        <Button x:Name="UseProlificButton" x:Uid="UseProlificButton" Content="Back to the Prolific driver" Click="UseProlific_Click" />
+                        <ProgressRing x:Name="DriverRing" Width="20" Height="20" IsActive="False" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Brightness and transfer -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,16,0,4">
+                <FontIcon Glyph="&#xE706;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock x:Uid="DisplaySection" Grid.Column="1" Text="DISPLAY" Style="{StaticResource SectionHeaderTextStyle}" />
+            </Grid>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <FontIcon Glyph="&#xE706;" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Uid="BrightnessTitle" Text="Brightness" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="BrightnessDescText" x:Uid="BrightnessDesc" Text="Saved with the design and applied on the next send" Style="{StaticResource SecondaryCaptionStyle}" />
+                    </StackPanel>
+                    <ComboBox x:Name="BrightnessCombo" Grid.Column="2" Width="140" SelectionChanged="Brightness_SelectionChanged">
+                        <ComboBoxItem Content="25 %" Tag="25" />
+                        <ComboBoxItem Content="50 %" Tag="50" />
+                        <ComboBoxItem Content="75 %" Tag="75" />
+                        <ComboBoxItem Content="100 %" Tag="100" />
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <FontIcon Glyph="&#xE916;" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Uid="SlowTitle" Text="Slow USB transfer" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Uid="SlowDesc" Text="Turn on if the badge shows garbled or partial messages after a send" Style="{StaticResource SecondaryCaptionStyle}" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="SlowToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" Toggled="Slow_Toggled" />
+                </Grid>
+            </Border>
+
+            <!-- Tools -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,16,0,4">
+                <FontIcon Glyph="&#xE90F;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock x:Uid="ToolsSection" Grid.Column="1" Text="TOOLS" Style="{StaticResource SectionHeaderTextStyle}" />
+            </Grid>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <FontIcon Glyph="&#xE781;" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Uid="TestTitle" Text="Light every LED" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Uid="TestDesc" Text="Checks the connection and shows dead pixels. Replaces what the badge shows." Style="{StaticResource SecondaryCaptionStyle}" />
+                    </StackPanel>
+                    <Button x:Name="TestButton" x:Uid="TestButton" Grid.Column="2" Content="Send test" Click="Test_Click" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <FontIcon Glyph="&#xE75C;" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Uid="BlankTitle" Text="Blank the badge" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Uid="BlankDesc" Text="Sends one dark message, the nearest the badge has to erasing" Style="{StaticResource SecondaryCaptionStyle}" />
+                    </StackPanel>
+                    <Button x:Name="BlankButton" x:Uid="BlankButton" Grid.Column="2" Content="Blank" Click="Blank_Click" />
+                </Grid>
+            </Border>
+
+            <ProgressBar x:Name="SendProgress" Maximum="1" Visibility="Collapsed" />
+
+            <!-- Help -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,16,0,4">
+                <FontIcon Glyph="&#xE897;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock x:Uid="HelpSection" Grid.Column="1" Text="HELP" Style="{StaticResource SectionHeaderTextStyle}" />
+            </Grid>
+
+            <Expander x:Uid="HelpExpander" Header="The badge does not appear" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsExpanded="True">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Uid="Help1" TextWrapping="Wrap" Text="• Use a data cable. Many short USB cables only charge, and the badge then lights up but Windows never sees it." />
+                    <TextBlock x:Uid="Help2" TextWrapping="Wrap" Text="• Switch the badge on. Some models only connect while their power switch is on, or after a long press on a button." />
+                    <TextBlock x:Uid="Help3" TextWrapping="Wrap" Text="• In Device Manager it shows under Human Interface Devices (VID 0416, PID 5020) or, on older models, under Ports (COM &amp; LPT) as a Prolific PL2303 port. The first needs no driver; the PL2303 needs one that accepts its chip (see the warning above)." />
+                    <TextBlock x:Uid="Help4" TextWrapping="Wrap" Text="• Bluetooth badges advertise as LSLED. Press a button on the badge to wake it, then Scan. They do not need to be paired in Windows settings." />
+                    <TextBlock x:Uid="Help5" TextWrapping="Wrap" Text="• After a send, one button on the back steps through the messages and the other changes brightness." />
+                    <TextBlock x:Uid="Help6" TextWrapping="Wrap" Style="{StaticResource SecondaryCaptionStyle}"
+                               Text="GBadge works with the common 11 × 44 LED name badges. Other sizes and protocols are not supported." />
+                </StackPanel>
+            </Expander>
+
+            <Border Height="32" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

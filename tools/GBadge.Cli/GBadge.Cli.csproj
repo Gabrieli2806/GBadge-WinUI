@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- A small command-line sender for PL2303 badges on WinUSB, built from the
+         same protocol, font and renderer sources as the app. Handy for testing a
+         badge without the UI, and for scripts. -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <AssemblyName>gbadge</AssemblyName>
+        <RootNamespace>GBadge.Cli</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="System.Drawing.Common" Version="10.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Include="..\..\GBadge.Windows\Models\BadgeBitmap.cs" Link="Linked\BadgeBitmap.cs" />
+        <Compile Include="..\..\GBadge.Windows\Models\BadgeMessage.cs" Link="Linked\BadgeMessage.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\BadgeProtocol.cs" Link="Linked\BadgeProtocol.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\BadgeComposer.cs" Link="Linked\BadgeComposer.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\SerialBadgeProtocol.cs" Link="Linked\SerialBadgeProtocol.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\Pl2303WinUsb.cs" Link="Linked\Pl2303WinUsb.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\MiniLedProtocol.cs" Link="Linked\MiniLedProtocol.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\Pl2303Badge.cs" Link="Linked\Pl2303Badge.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Rendering\PixelFont.cs" Link="Linked\PixelFont.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Rendering\BadgeIcons.cs" Link="Linked\BadgeIcons.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Rendering\MessageRenderer.cs" Link="Linked\MessageRenderer.cs" />
+    </ItemGroup>
+</Project>

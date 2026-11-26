@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AboutCreatedBy.Text" xml:space="preserve"><value>Creado por Gabrieli2806</value></data>
+  <data name="AboutNote.Text" xml:space="preserve"><value>GBadge no está afiliado con los fabricantes de los gafetes. El protocolo viene de los proyectos de código abierto led-name-badge-ls32 y Badge Magic. Tus diseños se quedan en este PC.</value></data>
+  <data name="AboutSection.Text" xml:space="preserve"><value>ACERCA DE</value></data>
+  <data name="AboutTagline.Text" xml:space="preserve"><value>Tu gafete LED, diseñado desde tu PC</value></data>
+  <data name="AddFrameText.Text" xml:space="preserve"><value>Añadir fotograma</value></data>
+  <data name="AppearanceSection.Text" xml:space="preserve"><value>APARIENCIA</value></data>
+  <data name="BackdropNone.Content" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="BlankButton.Content" xml:space="preserve"><value>En blanco</value></data>
+  <data name="BlankDesc.Text" xml:space="preserve"><value>Envía un mensaje apagado, lo más parecido a borrar que tiene el gafete</value></data>
+  <data name="BlankSent" xml:space="preserve"><value>El gafete está en blanco.</value></data>
+  <data name="BlankTitle.Text" xml:space="preserve"><value>Dejar el gafete en blanco</value></data>
+  <data name="BluetoothIdle" xml:space="preserve"><value>Gafetes que se anuncian como LSLED. Pulsa un botón del gafete antes de buscar.</value></data>
+  <data name="BluetoothScanning" xml:space="preserve"><value>Buscando gafetes llamados LSLED…</value></data>
+  <data name="BluetoothTitle.Text" xml:space="preserve"><value>Gafetes Bluetooth</value></data>
+  <data name="BluetoothUnavailable" xml:space="preserve"><value>El Bluetooth está apagado o este PC no tiene Bluetooth.</value></data>
+  <data name="BoldText.Text" xml:space="preserve"><value>Negrita</value></data>
+  <data name="BorderShort" xml:space="preserve"><value>borde</value></data>
+  <data name="BorderToggle.Header" xml:space="preserve"><value>Borde en movimiento</value></data>
+  <data name="BrightnessDesc.Text" xml:space="preserve"><value>Se guarda con el diseño y se aplica en el próximo envío</value></data>
+  <data name="BrightnessOnBadge" xml:space="preserve"><value>Este gafete ajusta el brillo con su propio botón.</value></data>
+  <data name="BrightnessTitle.Text" xml:space="preserve"><value>Brillo</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="CapacityPercent" xml:space="preserve"><value>{0} mensaje(s) · {1} % de la memoria del gafete</value></data>
+  <data name="ChooseImage.Content" xml:space="preserve"><value>Elegir un archivo…</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>Azul</value></data>
+  <data name="ColorGreen" xml:space="preserve"><value>Verde</value></data>
+  <data name="ColorOrange" xml:space="preserve"><value>Naranja</value></data>
+  <data name="ColorPink" xml:space="preserve"><value>Rosa</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>Rojo</value></data>
+  <data name="ColorWhite" xml:space="preserve"><value>Blanco</value></data>
+  <data name="ColorYellow" xml:space="preserve"><value>Amarillo</value></data>
+  <data name="DefaultFileName" xml:space="preserve"><value>Mi gafete</value></data>
+  <data name="DeviceBluetooth" xml:space="preserve"><value>Bluetooth · {0}</value></data>
+  <data name="DeviceNeedsDriver" xml:space="preserve"><value>Necesita un driver anterior</value></data>
+  <data name="DeviceSubtitle.Text" xml:space="preserve"><value>Conecta el gafete por USB o Bluetooth y elige a dónde van los mensajes</value></data>
+  <data name="DeviceTitle.Text" xml:space="preserve"><value>Gafete</value></data>
+  <data name="DeviceUsb" xml:space="preserve"><value>USB · {0}</value></data>
+  <data name="DiscardBody" xml:space="preserve"><value>«{0}» tiene cambios sin guardar en un archivo.</value></data>
+  <data name="DiscardDontSave" xml:space="preserve"><value>No guardar</value></data>
+  <data name="DiscardSave" xml:space="preserve"><value>Guardar</value></data>
+  <data name="DiscardTitle" xml:space="preserve"><value>¿Guardar los cambios?</value></data>
+  <data name="DiscordDesc.Text" xml:space="preserve"><value>Informa de errores, pide ayuda y comparte opiniones con la comunidad.</value></data>
+  <data name="DisplaySection.Text" xml:space="preserve"><value>PANTALLA</value></data>
+  <data name="DitherToggle.Header" xml:space="preserve"><value>Tramado (para fotos)</value></data>
+  <data name="DrawingHintAnimation" xml:space="preserve"><value>{0} fotograma(s) de 48 columnas. El gafete muestra las 44 del centro de cada uno.</value></data>
+  <data name="DrawingHintScreen" xml:space="preserve"><value>Cada línea marca una pantalla de 44 columnas.</value></data>
+  <data name="DriverBar.Title" xml:space="preserve"><value>El gafete necesita un driver USB anterior</value></data>
+  <data name="DriverCardBody.Text" xml:space="preserve"><value>Los gafetes con chip Prolific PL2303 funcionan mejor con WinUSB, el driver propio de Windows: ya viene incluido, así que no se descarga nada, y GBadge controla el chip directamente. El cambio pide permiso de administrador una vez y se puede deshacer aquí.</value></data>
+  <data name="DriverCardTitle.Text" xml:space="preserve"><value>Driver USB de este gafete</value></data>
+  <data name="DriverOnProlific" xml:space="preserve"><value>Usando el driver de Prolific, como puerto COM</value></data>
+  <data name="DriverOnProlificBlocked" xml:space="preserve"><value>El driver de Prolific está bloqueando este chip</value></data>
+  <data name="DriverOnWinUsb" xml:space="preserve"><value>Usando WinUSB: GBadge controla el chip directamente</value></data>
+  <data name="DriverSwitchCancelled" xml:space="preserve"><value>No cambió nada: no se dio permiso de administrador.</value></data>
+  <data name="DriverSwitchFailed" xml:space="preserve"><value>No se pudo cambiar el driver; el gafete se quedó con el que tenía. Puedes hacerlo a mano en el Administrador de dispositivos: Actualizar controlador › Buscar en mi equipo › Elegir en una lista › Dispositivos de bus serie universal › WinUsb Device.</value></data>
+  <data name="DriverSwitchNoDevice" xml:space="preserve"><value>No hay ningún gafete PL2303 conectado.</value></data>
+  <data name="DriverSwitchedProlific" xml:space="preserve"><value>El gafete volvió al driver de Prolific.</value></data>
+  <data name="DriverSwitchedWinUsb" xml:space="preserve"><value>El gafete ya usa WinUSB. Prueba a enviar.</value></data>
+  <data name="EffectsHeader.Text" xml:space="preserve"><value>CÓMO SE REPRODUCE</value></data>
+  <data name="ErrorBleNotFound" xml:space="preserve"><value>El gafete Bluetooth no está al alcance. Pulsa uno de sus botones para despertarlo e inténtalo de nuevo.</value></data>
+  <data name="ErrorBleService" xml:space="preserve"><value>El dispositivo Bluetooth respondió, pero no parece un gafete LED.</value></data>
+  <data name="ErrorBleWrite" xml:space="preserve"><value>El gafete Bluetooth rechazó los datos. Acércate e inténtalo de nuevo.</value></data>
+  <data name="ErrorBusy" xml:space="preserve"><value>Ya hay un envío en curso.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Falló el envío: {0}</value></data>
+  <data name="ErrorNoBadge" xml:space="preserve"><value>Conecta el gafete por USB o búscalo por Bluetooth en la página Gafete.</value></data>
+  <data name="ErrorNoBadgeTitle" xml:space="preserve"><value>No hay ningún gafete conectado</value></data>
+  <data name="ErrorSerialOpen" xml:space="preserve"><value>Windows no pudo abrir el puerto COM del gafete. Desconéctalo, vuelve a conectarlo e inténtalo de nuevo; cierra otros programas que puedan estar usando el puerto.</value></data>
+  <data name="ErrorTooLarge" xml:space="preserve"><value>Los mensajes no caben en la memoria del gafete (8 KB). Acorta o quita alguno.</value></data>
+  <data name="ErrorTooLargeSerial" xml:space="preserve"><value>Los mensajes son demasiado largos para este gafete: juntos pueden tener unas 2000 columnas como mucho. Acorta o quita alguno.</value></data>
+  <data name="ErrorUsbOpen" xml:space="preserve"><value>Windows no pudo abrir el gafete. Desconéctalo, vuelve a conectarlo e inténtalo de nuevo; cierra otras herramientas que puedan estar usándolo.</value></data>
+  <data name="ErrorUsbWrite" xml:space="preserve"><value>El gafete dejó de responder durante el envío. Revisa el cable e inténtalo de nuevo.</value></data>
+  <data name="ErrorWinUsbOpen" xml:space="preserve"><value>No se pudo abrir el gafete por WinUSB: {0}. Desconéctalo, vuelve a conectarlo e inténtalo de nuevo.</value></data>
+  <data name="ExampleHeart.Text" xml:space="preserve"><value>Corazón que late</value></data>
+  <data name="ExampleHello.Text" xml:space="preserve"><value>Hola</value></data>
+  <data name="ExampleHelloText" xml:space="preserve"><value>¡Hola! :heart:</value></data>
+  <data name="ExampleNameLine1" xml:space="preserve"><value>HOLA, me llamo</value></data>
+  <data name="ExampleNameLine2" xml:space="preserve"><value>TU NOMBRE</value></data>
+  <data name="ExampleNameTag.Text" xml:space="preserve"><value>Gafete con nombre</value></data>
+  <data name="ExampleParty.Text" xml:space="preserve"><value>Fiesta</value></data>
+  <data name="FileMenu.Text" xml:space="preserve"><value>Diseño</value></data>
+  <data name="FileTypeName" xml:space="preserve"><value>Diseño de GBadge</value></data>
+  <data name="FlashShort" xml:space="preserve"><value>parpadeo</value></data>
+  <data name="FlashToggle.Header" xml:space="preserve"><value>Parpadeo</value></data>
+  <data name="FontBuiltIn" xml:space="preserve"><value>Píxel (integrada)</value></data>
+  <data name="FontCombo.Header" xml:space="preserve"><value>Fuente</value></data>
+  <data name="FontSizeBox.Header" xml:space="preserve"><value>Tamaño (px)</value></data>
+  <data name="Forget" xml:space="preserve"><value>Olvidar este gafete</value></data>
+  <data name="FormatB1248" xml:space="preserve"><value>gafete B1248W</value></data>
+  <data name="FormatMiniLed" xml:space="preserve"><value>gafete Mini LED</value></data>
+  <data name="FormatWang" xml:space="preserve"><value>gafete USB HID o Bluetooth</value></data>
+  <data name="FoundSection.Text" xml:space="preserve"><value>GAFETES</value></data>
+  <data name="Help1.Text" xml:space="preserve"><value>• Usa un cable de datos. Muchos cables USB cortos solo cargan: el gafete se enciende pero Windows nunca lo ve.</value></data>
+  <data name="Help2.Text" xml:space="preserve"><value>• Enciende el gafete. Algunos modelos solo se conectan con el interruptor encendido, o tras mantener pulsado un botón.</value></data>
+  <data name="Help3.Text" xml:space="preserve"><value>• En el Administrador de dispositivos aparece en Dispositivos de interfaz humana (VID 0416, PID 5020) o, en los modelos antiguos, en Puertos (COM y LPT) como un puerto Prolific PL2303. El primero no necesita driver; el PL2303 necesita uno que acepte su chip (ver el aviso de arriba).</value></data>
+  <data name="Help4.Text" xml:space="preserve"><value>• Los gafetes Bluetooth se anuncian como LSLED. Pulsa un botón del gafete para despertarlo y luego Buscar. No hace falta emparejarlos en la configuración de Windows.</value></data>
+  <data name="Help5.Text" xml:space="preserve"><value>• Después de enviar, un botón de atrás pasa de un mensaje a otro y el otro cambia el brillo.</value></data>
+  <data name="Help6.Text" xml:space="preserve"><value>GBadge funciona con los gafetes LED de 11 × 44 más comunes. Otros tamaños y protocolos no son compatibles.</value></data>
+  <data name="HelpExpander.Header" xml:space="preserve"><value>El gafete no aparece</value></data>
+  <data name="HelpSection.Text" xml:space="preserve"><value>AYUDA</value></data>
+  <data name="HintBorderMissing" xml:space="preserve"><value>Este gafete no tiene borde en movimiento.</value></data>
+  <data name="HintModeMissing" xml:space="preserve"><value>Este gafete no tiene el efecto «{0}»; se mostrará como «{1}».</value></data>
+  <data name="IconsHint.Text" xml:space="preserve"><value>Los iconos se escriben como :nombre: en el texto. También puedes pegar ♥, ★ o 🙂.</value></data>
+  <data name="IconsTitle.Text" xml:space="preserve"><value>Insertar un icono</value></data>
+  <data name="ImportFailed" xml:space="preserve"><value>No se pudo leer esa imagen.</value></data>
+  <data name="ImportHint.Text" xml:space="preserve"><value>PNG, JPG, BMP o GIF. Se escala a 11 filas; un GIF animado se convierte en fotogramas de animación.</value></data>
+  <data name="ImportInvertToggle.Header" xml:space="preserve"><value>Invertir (imágenes oscuras sobre fondo claro)</value></data>
+  <data name="ImportText.Text" xml:space="preserve"><value>Importar imagen</value></data>
+  <data name="ImportTitle.Text" xml:space="preserve"><value>Importar una imagen</value></data>
+  <data name="InvertText.Text" xml:space="preserve"><value>Invertir</value></data>
+  <data name="KindDrawing.Text" xml:space="preserve"><value>Dibujo</value></data>
+  <data name="KindText.Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="LedColorDesc.Text" xml:space="preserve"><value>Ajusta la vista previa a tu gafete. El color de los LED reales no se puede cambiar.</value></data>
+  <data name="LedColorTitle.Text" xml:space="preserve"><value>Color de los LED</value></data>
+  <data name="MenuExamples.Text" xml:space="preserve"><value>Ejemplos</value></data>
+  <data name="MenuNew.Text" xml:space="preserve"><value>Diseño nuevo</value></data>
+  <data name="MenuOpen.Text" xml:space="preserve"><value>Abrir…</value></data>
+  <data name="MenuSave.Text" xml:space="preserve"><value>Guardar</value></data>
+  <data name="MenuSaveAs.Text" xml:space="preserve"><value>Guardar como…</value></data>
+  <data name="MessageTextBox.PlaceholderText" xml:space="preserve"><value>Escribe tu mensaje</value></data>
+  <data name="MessagesTitle.Text" xml:space="preserve"><value>Mensajes</value></data>
+  <data name="ModeAnimation" xml:space="preserve"><value>Animación</value></data>
+  <data name="ModeCombo.Header" xml:space="preserve"><value>Efecto</value></data>
+  <data name="ModeCurtain" xml:space="preserve"><value>Telón</value></data>
+  <data name="ModeDropDown" xml:space="preserve"><value>Caída</value></data>
+  <data name="ModeLaser" xml:space="preserve"><value>Láser</value></data>
+  <data name="ModeScrollDown" xml:space="preserve"><value>Desplazar hacia abajo</value></data>
+  <data name="ModeScrollLeft" xml:space="preserve"><value>Desplazar a la izquierda</value></data>
+  <data name="ModeScrollRight" xml:space="preserve"><value>Desplazar a la derecha</value></data>
+  <data name="ModeScrollUp" xml:space="preserve"><value>Desplazar hacia arriba</value></data>
+  <data name="ModeStill" xml:space="preserve"><value>Fijo</value></data>
+  <data name="NavDevice.Content" xml:space="preserve"><value>Gafete</value></data>
+  <data name="NavMessages.Content" xml:space="preserve"><value>Mensajes</value></data>
+  <data name="NoBadge" xml:space="preserve"><value>Sin gafete</value></data>
+  <data name="NoBadgeBody.Text" xml:space="preserve"><value>Conecta el gafete con un cable USB de datos, o enciéndelo y búscalo por Bluetooth. Aparece aquí en cuanto Windows lo detecta.</value></data>
+  <data name="NoBadgeTitle.Text" xml:space="preserve"><value>Todavía no se encontró ningún gafete</value></data>
+  <data name="NoFreeSlot" xml:space="preserve"><value>Las ocho ranuras están ocupadas. Vacía una primero.</value></data>
+  <data name="NothingToSend" xml:space="preserve"><value>Todas las ranuras están vacías. Escribe un mensaje primero.</value></data>
+  <data name="OffsetBox.Header" xml:space="preserve"><value>Bajar</value></data>
+  <data name="OpenFailed" xml:space="preserve"><value>{0} no es un diseño de GBadge o está dañado.</value></data>
+  <data name="OpenLink.Content" xml:space="preserve"><value>Abrir</value></data>
+  <data name="PlayAllToggle.OffContent" xml:space="preserve"><value>Reproducir todos los mensajes</value></data>
+  <data name="PlayAllToggle.OnContent" xml:space="preserve"><value>Reproducir todos los mensajes</value></data>
+  <data name="PreviewSection.Text" xml:space="preserve"><value>VISTA PREVIA</value></data>
+  <data name="ProblemPl2303Driver" xml:space="preserve"><value>Windows instaló el driver actual de Prolific, que rechaza a propósito el chip PL2303HXA antiguo de este gafete, así que no se puede enviar nada. Cambia el gafete a WinUSB, el driver propio de Windows: no se descarga nada y GBadge controla el chip directamente. También puedes instalar un driver de Prolific anterior (3.3.x).</value></data>
+  <data name="ProtocolAuto.Content" xml:space="preserve"><value>Automático</value></data>
+  <data name="ProtocolDesc.Text" xml:space="preserve"><value>Estos gafetes vienen en dos familias que se ven iguales. Automático le pregunta al gafete cuál es.</value></data>
+  <data name="ProtocolTitle.Text" xml:space="preserve"><value>Protocolo</value></data>
+  <data name="RefreshText.Text" xml:space="preserve"><value>Buscar otra vez</value></data>
+  <data name="ResultTroubleshoot.Content" xml:space="preserve"><value>Ayuda con el gafete</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>No se pudo guardar el diseño ahí.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Guardado {0}</value></data>
+  <data name="ScanButton.Content" xml:space="preserve"><value>Buscar</value></data>
+  <data name="ScanStart" xml:space="preserve"><value>Buscar</value></data>
+  <data name="ScanStop" xml:space="preserve"><value>Detener</value></data>
+  <data name="SendButtonText.Text" xml:space="preserve"><value>Enviar al gafete</value></data>
+  <data name="SendFailedTitle" xml:space="preserve"><value>El gafete no recibió los mensajes</value></data>
+  <data name="SendsHere" xml:space="preserve"><value>Se envía aquí</value></data>
+  <data name="SentBody" xml:space="preserve"><value>{0} mensaje(s) ya están en {1}.</value></data>
+  <data name="SentTitle" xml:space="preserve"><value>Enviado</value></data>
+  <data name="SerialBadgeName" xml:space="preserve"><value>Gafete LED ({0})</value></data>
+  <data name="SettingsSubtitle.Text" xml:space="preserve"><value>Ajusta las preferencias de GBadge</value></data>
+  <data name="SettingsTitle.Text" xml:space="preserve"><value>Configuración</value></data>
+  <data name="SiteDesc.Text" xml:space="preserve"><value>Explora el catálogo de apps y productos de G2806.</value></data>
+  <data name="SlotClear.Text" xml:space="preserve"><value>Vaciar</value></data>
+  <data name="SlotDrawing" xml:space="preserve"><value>Dibujo · {0} columnas</value></data>
+  <data name="SlotDuplicate.Text" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="SlotEmpty" xml:space="preserve"><value>Vacío</value></data>
+  <data name="SlotMoveDown.Text" xml:space="preserve"><value>Bajar</value></data>
+  <data name="SlotMoveUp.Text" xml:space="preserve"><value>Subir</value></data>
+  <data name="SlotSubtitle" xml:space="preserve"><value>{0} · velocidad {1}</value></data>
+  <data name="SlotTitle" xml:space="preserve"><value>Mensaje {0}</value></data>
+  <data name="SlotsHeader.Text" xml:space="preserve"><value>EN EL GAFETE</value></data>
+  <data name="SlotsHint.Text" xml:space="preserve"><value>Las ranuras vacías se saltan. El gafete reproduce el resto en orden; su botón pasa de uno a otro.</value></data>
+  <data name="SlowDesc.Text" xml:space="preserve"><value>Actívala si el gafete muestra mensajes cortados o con basura después de enviar</value></data>
+  <data name="SlowTitle.Text" xml:space="preserve"><value>Transferencia USB lenta</value></data>
+  <data name="SpacingBox.Header" xml:space="preserve"><value>Espacio entre letras</value></data>
+  <data name="SpeedSlider.Header" xml:space="preserve"><value>Velocidad</value></data>
+  <data name="SyncBadge" xml:space="preserve"><value>Imitando a {0} ({1}).</value></data>
+  <data name="SyncButtonText.Text" xml:space="preserve"><value>Sincronizar</value></data>
+  <data name="SyncHint.Text" xml:space="preserve"><value>La vista previa ya reproduce solo lo que este gafete puede hacer. Para igualar la velocidad: envía, mira el gafete y la vista previa a la vez y mueve el control hasta que se desplacen juntos. Al enviar otra vez, los dos empiezan en el mismo momento.</value></data>
+  <data name="SyncNoBadge" xml:space="preserve"><value>No hay gafete conectado: la vista previa se reproduce como los gafetes USB comunes.</value></data>
+  <data name="SyncReset.Content" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="SyncSend.Content" xml:space="preserve"><value>Enviar y reiniciar</value></data>
+  <data name="SyncSlider.Header" xml:space="preserve"><value>Velocidad de la vista previa</value></data>
+  <data name="SyncTitle.Text" xml:space="preserve"><value>Sincronizar la vista previa con el gafete</value></data>
+  <data name="TestButton.Content" xml:space="preserve"><value>Enviar prueba</value></data>
+  <data name="TestDesc.Text" xml:space="preserve"><value>Comprueba la conexión y muestra los píxeles muertos. Reemplaza lo que muestra el gafete.</value></data>
+  <data name="TestSent" xml:space="preserve"><value>Patrón de prueba enviado: todos los LED deberían estar encendidos.</value></data>
+  <data name="TestTitle.Text" xml:space="preserve"><value>Encender todos los LED</value></data>
+  <data name="ThemeDark.Content" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="ThemeDesc.Text" xml:space="preserve"><value>Claro, oscuro o el de Windows</value></data>
+  <data name="ThemeLight.Content" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeSystem.Content" xml:space="preserve"><value>Sistema</value></data>
+  <data name="ThemeTitle.Text" xml:space="preserve"><value>Tema</value></data>
+  <data name="ThresholdSlider.Header" xml:space="preserve"><value>Umbral</value></data>
+  <data name="TipClear" xml:space="preserve"><value>Borrar el dibujo</value></data>
+  <data name="TipDeviceChip" xml:space="preserve"><value>A dónde se envían los mensajes. Haz clic para elegir el gafete.</value></data>
+  <data name="TipEraser" xml:space="preserve"><value>Goma</value></data>
+  <data name="TipFlip" xml:space="preserve"><value>Espejo</value></data>
+  <data name="TipInsertIcon" xml:space="preserve"><value>Insertar un icono</value></data>
+  <data name="TipInvert" xml:space="preserve"><value>Invertir</value></data>
+  <data name="TipPen" xml:space="preserve"><value>Lápiz (el botón derecho borra)</value></data>
+  <data name="TipPlayPause" xml:space="preserve"><value>Reproducir o pausar la vista previa</value></data>
+  <data name="TipRedo" xml:space="preserve"><value>Rehacer (Ctrl+Y)</value></data>
+  <data name="TipShiftDown" xml:space="preserve"><value>Mover abajo</value></data>
+  <data name="TipShiftLeft" xml:space="preserve"><value>Mover a la izquierda</value></data>
+  <data name="TipShiftRight" xml:space="preserve"><value>Mover a la derecha</value></data>
+  <data name="TipShiftUp" xml:space="preserve"><value>Mover arriba</value></data>
+  <data name="TipUndo" xml:space="preserve"><value>Deshacer (Ctrl+Z)</value></data>
+  <data name="ToolsSection.Text" xml:space="preserve"><value>HERRAMIENTAS</value></data>
+  <data name="UntitledDesign" xml:space="preserve"><value>Diseño sin título</value></data>
+  <data name="UseProlificButton.Content" xml:space="preserve"><value>Volver al driver de Prolific</value></data>
+  <data name="UseWinUsbAction.Content" xml:space="preserve"><value>Usar el driver de Windows</value></data>
+  <data name="UseWinUsbButton.Content" xml:space="preserve"><value>Usar el driver de Windows (WinUSB)</value></data>
+  <data name="VersionFormat" xml:space="preserve"><value>Versión {0}</value></data>
+  <data name="WidthBox.Header" xml:space="preserve"><value>Ancho (columnas)</value></data>
+  <data name="WindowEffectDesc.Text" xml:space="preserve"><value>Estilo del fondo de la ventana</value></data>
+  <data name="WindowEffectTitle.Text" xml:space="preserve"><value>Efecto de ventana</value></data>
+</root>

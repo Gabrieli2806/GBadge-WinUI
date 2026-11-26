@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AboutCreatedBy.Text" xml:space="preserve"><value>Created by Gabrieli2806</value></data>
+  <data name="AboutNote.Text" xml:space="preserve"><value>GBadge is not affiliated with the makers of the badges. The badge protocol comes from the open-source led-name-badge-ls32 and Badge Magic projects. Your designs stay on this PC.</value></data>
+  <data name="AboutSection.Text" xml:space="preserve"><value>ABOUT</value></data>
+  <data name="AboutTagline.Text" xml:space="preserve"><value>Your LED name badge, designed on your PC</value></data>
+  <data name="AddFrameText.Text" xml:space="preserve"><value>Add frame</value></data>
+  <data name="AppearanceSection.Text" xml:space="preserve"><value>APPEARANCE</value></data>
+  <data name="BackdropNone.Content" xml:space="preserve"><value>None</value></data>
+  <data name="BlankButton.Content" xml:space="preserve"><value>Blank</value></data>
+  <data name="BlankDesc.Text" xml:space="preserve"><value>Sends one dark message, the nearest the badge has to erasing</value></data>
+  <data name="BlankSent" xml:space="preserve"><value>The badge is blank.</value></data>
+  <data name="BlankTitle.Text" xml:space="preserve"><value>Blank the badge</value></data>
+  <data name="BluetoothIdle" xml:space="preserve"><value>Badges that advertise as LSLED. Press a button on the badge before scanning.</value></data>
+  <data name="BluetoothScanning" xml:space="preserve"><value>Looking for badges named LSLED…</value></data>
+  <data name="BluetoothTitle.Text" xml:space="preserve"><value>Bluetooth badges</value></data>
+  <data name="BluetoothUnavailable" xml:space="preserve"><value>Bluetooth is off or this PC has no Bluetooth radio.</value></data>
+  <data name="BoldText.Text" xml:space="preserve"><value>Bold</value></data>
+  <data name="BorderShort" xml:space="preserve"><value>border</value></data>
+  <data name="BorderToggle.Header" xml:space="preserve"><value>Moving border</value></data>
+  <data name="BrightnessDesc.Text" xml:space="preserve"><value>Saved with the design and applied on the next send</value></data>
+  <data name="BrightnessOnBadge" xml:space="preserve"><value>This badge sets its brightness with its own button.</value></data>
+  <data name="BrightnessTitle.Text" xml:space="preserve"><value>Brightness</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CapacityPercent" xml:space="preserve"><value>{0} message(s) · {1} % of the badge memory</value></data>
+  <data name="ChooseImage.Content" xml:space="preserve"><value>Choose a file…</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>Blue</value></data>
+  <data name="ColorGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="ColorOrange" xml:space="preserve"><value>Orange</value></data>
+  <data name="ColorPink" xml:space="preserve"><value>Pink</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>Red</value></data>
+  <data name="ColorWhite" xml:space="preserve"><value>White</value></data>
+  <data name="ColorYellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="DefaultFileName" xml:space="preserve"><value>My badge</value></data>
+  <data name="DeviceBluetooth" xml:space="preserve"><value>Bluetooth · {0}</value></data>
+  <data name="DeviceNeedsDriver" xml:space="preserve"><value>Needs an older driver</value></data>
+  <data name="DeviceSubtitle.Text" xml:space="preserve"><value>Connect the badge by USB or Bluetooth and choose where messages go</value></data>
+  <data name="DeviceTitle.Text" xml:space="preserve"><value>Badge</value></data>
+  <data name="DeviceUsb" xml:space="preserve"><value>USB · {0}</value></data>
+  <data name="DiscardBody" xml:space="preserve"><value>"{0}" has changes that are not saved to a file.</value></data>
+  <data name="DiscardDontSave" xml:space="preserve"><value>Don't save</value></data>
+  <data name="DiscardSave" xml:space="preserve"><value>Save</value></data>
+  <data name="DiscardTitle" xml:space="preserve"><value>Save your changes?</value></data>
+  <data name="DiscordDesc.Text" xml:space="preserve"><value>Report bugs, get help, and share feedback with the community.</value></data>
+  <data name="DisplaySection.Text" xml:space="preserve"><value>DISPLAY</value></data>
+  <data name="DitherToggle.Header" xml:space="preserve"><value>Dither (for photos)</value></data>
+  <data name="DrawingHintAnimation" xml:space="preserve"><value>{0} frame(s) of 48 columns. The badge shows the middle 44 of each.</value></data>
+  <data name="DrawingHintScreen" xml:space="preserve"><value>Each line marks one 44-column screen.</value></data>
+  <data name="DriverBar.Title" xml:space="preserve"><value>The badge needs an older USB driver</value></data>
+  <data name="DriverCardBody.Text" xml:space="preserve"><value>Badges with a Prolific PL2303 chip work best with Windows' own WinUSB driver: it is built into Windows, so nothing is downloaded, and GBadge drives the chip itself. Switching asks for administrator rights once and can be undone here.</value></data>
+  <data name="DriverCardTitle.Text" xml:space="preserve"><value>USB driver for this badge</value></data>
+  <data name="DriverOnProlific" xml:space="preserve"><value>Using Prolific's driver, as a COM port</value></data>
+  <data name="DriverOnProlificBlocked" xml:space="preserve"><value>Prolific's driver is blocking this chip</value></data>
+  <data name="DriverOnWinUsb" xml:space="preserve"><value>Using WinUSB: GBadge drives the chip directly</value></data>
+  <data name="DriverSwitchCancelled" xml:space="preserve"><value>Nothing changed: administrator rights were not given.</value></data>
+  <data name="DriverSwitchFailed" xml:space="preserve"><value>The driver could not be switched; the badge was left on its previous driver. Device Manager can do it by hand: Update driver › Browse my computer › Let me pick › Universal Serial Bus devices › WinUsb Device.</value></data>
+  <data name="DriverSwitchNoDevice" xml:space="preserve"><value>No PL2303 badge is plugged in.</value></data>
+  <data name="DriverSwitchedProlific" xml:space="preserve"><value>The badge is back on Prolific's driver.</value></data>
+  <data name="DriverSwitchedWinUsb" xml:space="preserve"><value>The badge now uses WinUSB. Try sending.</value></data>
+  <data name="EffectsHeader.Text" xml:space="preserve"><value>HOW IT PLAYS</value></data>
+  <data name="ErrorBleNotFound" xml:space="preserve"><value>The Bluetooth badge is not in range. Press a button on it to wake it and try again.</value></data>
+  <data name="ErrorBleService" xml:space="preserve"><value>The Bluetooth device answered but does not look like an LED badge.</value></data>
+  <data name="ErrorBleWrite" xml:space="preserve"><value>The Bluetooth badge refused the data. Move closer and try again.</value></data>
+  <data name="ErrorBusy" xml:space="preserve"><value>A send is already running.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Sending failed: {0}</value></data>
+  <data name="ErrorNoBadge" xml:space="preserve"><value>Connect the badge by USB or scan for it over Bluetooth on the Badge page.</value></data>
+  <data name="ErrorNoBadgeTitle" xml:space="preserve"><value>No badge connected</value></data>
+  <data name="ErrorSerialOpen" xml:space="preserve"><value>Windows would not open the badge's COM port. Unplug it, plug it back in and try again; close other programs that may be using the port.</value></data>
+  <data name="ErrorTooLarge" xml:space="preserve"><value>The messages are too long for the badge memory (8 KB). Shorten or remove one.</value></data>
+  <data name="ErrorTooLargeSerial" xml:space="preserve"><value>The messages are too long for this badge: together they can be about 2,000 columns at most. Shorten or remove one.</value></data>
+  <data name="ErrorUsbOpen" xml:space="preserve"><value>Windows would not open the badge. Unplug it, plug it back in and try again; close other badge tools that may be using it.</value></data>
+  <data name="ErrorUsbWrite" xml:space="preserve"><value>The badge stopped answering during the send. Check the cable and try again.</value></data>
+  <data name="ErrorWinUsbOpen" xml:space="preserve"><value>Could not open the badge through WinUSB: {0}. Unplug it, plug it back in and try again.</value></data>
+  <data name="ExampleHeart.Text" xml:space="preserve"><value>Beating heart</value></data>
+  <data name="ExampleHello.Text" xml:space="preserve"><value>Hello</value></data>
+  <data name="ExampleHelloText" xml:space="preserve"><value>Hello! :heart:</value></data>
+  <data name="ExampleNameLine1" xml:space="preserve"><value>HELLO, my name is</value></data>
+  <data name="ExampleNameLine2" xml:space="preserve"><value>YOUR NAME</value></data>
+  <data name="ExampleNameTag.Text" xml:space="preserve"><value>Name tag</value></data>
+  <data name="ExampleParty.Text" xml:space="preserve"><value>Party</value></data>
+  <data name="FileMenu.Text" xml:space="preserve"><value>Design</value></data>
+  <data name="FileTypeName" xml:space="preserve"><value>GBadge design</value></data>
+  <data name="FlashShort" xml:space="preserve"><value>flash</value></data>
+  <data name="FlashToggle.Header" xml:space="preserve"><value>Flash</value></data>
+  <data name="FontBuiltIn" xml:space="preserve"><value>Pixel (built in)</value></data>
+  <data name="FontCombo.Header" xml:space="preserve"><value>Font</value></data>
+  <data name="FontSizeBox.Header" xml:space="preserve"><value>Size (px)</value></data>
+  <data name="Forget" xml:space="preserve"><value>Forget this badge</value></data>
+  <data name="FormatB1248" xml:space="preserve"><value>B1248W badge</value></data>
+  <data name="FormatMiniLed" xml:space="preserve"><value>Mini LED badge</value></data>
+  <data name="FormatWang" xml:space="preserve"><value>USB HID or Bluetooth badge</value></data>
+  <data name="FoundSection.Text" xml:space="preserve"><value>BADGES</value></data>
+  <data name="Help1.Text" xml:space="preserve"><value>• Use a data cable. Many short USB cables only charge, and the badge then lights up but Windows never sees it.</value></data>
+  <data name="Help2.Text" xml:space="preserve"><value>• Switch the badge on. Some models only connect while their power switch is on, or after a long press on a button.</value></data>
+  <data name="Help3.Text" xml:space="preserve"><value>• In Device Manager it shows under Human Interface Devices (VID 0416, PID 5020) or, on older models, under Ports (COM &amp; LPT) as a Prolific PL2303 port. The first needs no driver; the PL2303 needs one that accepts its chip (see the warning above).</value></data>
+  <data name="Help4.Text" xml:space="preserve"><value>• Bluetooth badges advertise as LSLED. Press a button on the badge to wake it, then Scan. They do not need to be paired in Windows settings.</value></data>
+  <data name="Help5.Text" xml:space="preserve"><value>• After a send, one button on the back steps through the messages and the other changes brightness.</value></data>
+  <data name="Help6.Text" xml:space="preserve"><value>GBadge works with the common 11 × 44 LED name badges. Other sizes and protocols are not supported.</value></data>
+  <data name="HelpExpander.Header" xml:space="preserve"><value>The badge does not appear</value></data>
+  <data name="HelpSection.Text" xml:space="preserve"><value>HELP</value></data>
+  <data name="HintBorderMissing" xml:space="preserve"><value>This badge has no moving border.</value></data>
+  <data name="HintModeMissing" xml:space="preserve"><value>This badge has no “{0}” effect; it will play as “{1}”.</value></data>
+  <data name="IconsHint.Text" xml:space="preserve"><value>Icons are written as :name: in the text. Pasting ♥, ★ or 🙂 works too.</value></data>
+  <data name="IconsTitle.Text" xml:space="preserve"><value>Insert an icon</value></data>
+  <data name="ImportFailed" xml:space="preserve"><value>That picture could not be read.</value></data>
+  <data name="ImportHint.Text" xml:space="preserve"><value>PNG, JPG, BMP or GIF. It is scaled to 11 rows; an animated GIF becomes animation frames.</value></data>
+  <data name="ImportInvertToggle.Header" xml:space="preserve"><value>Invert (dark pictures on light)</value></data>
+  <data name="ImportText.Text" xml:space="preserve"><value>Import image</value></data>
+  <data name="ImportTitle.Text" xml:space="preserve"><value>Import a picture</value></data>
+  <data name="InvertText.Text" xml:space="preserve"><value>Invert</value></data>
+  <data name="KindDrawing.Text" xml:space="preserve"><value>Drawing</value></data>
+  <data name="KindText.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="LedColorDesc.Text" xml:space="preserve"><value>Match the preview to your badge. The colour of the real LEDs cannot be changed.</value></data>
+  <data name="LedColorTitle.Text" xml:space="preserve"><value>LED colour</value></data>
+  <data name="MenuExamples.Text" xml:space="preserve"><value>Examples</value></data>
+  <data name="MenuNew.Text" xml:space="preserve"><value>New design</value></data>
+  <data name="MenuOpen.Text" xml:space="preserve"><value>Open…</value></data>
+  <data name="MenuSave.Text" xml:space="preserve"><value>Save</value></data>
+  <data name="MenuSaveAs.Text" xml:space="preserve"><value>Save as…</value></data>
+  <data name="MessageTextBox.PlaceholderText" xml:space="preserve"><value>Type your message</value></data>
+  <data name="MessagesTitle.Text" xml:space="preserve"><value>Messages</value></data>
+  <data name="ModeAnimation" xml:space="preserve"><value>Animation</value></data>
+  <data name="ModeCombo.Header" xml:space="preserve"><value>Effect</value></data>
+  <data name="ModeCurtain" xml:space="preserve"><value>Curtain</value></data>
+  <data name="ModeDropDown" xml:space="preserve"><value>Drop down</value></data>
+  <data name="ModeLaser" xml:space="preserve"><value>Laser</value></data>
+  <data name="ModeScrollDown" xml:space="preserve"><value>Scroll down</value></data>
+  <data name="ModeScrollLeft" xml:space="preserve"><value>Scroll left</value></data>
+  <data name="ModeScrollRight" xml:space="preserve"><value>Scroll right</value></data>
+  <data name="ModeScrollUp" xml:space="preserve"><value>Scroll up</value></data>
+  <data name="ModeStill" xml:space="preserve"><value>Still</value></data>
+  <data name="NavDevice.Content" xml:space="preserve"><value>Badge</value></data>
+  <data name="NavMessages.Content" xml:space="preserve"><value>Messages</value></data>
+  <data name="NoBadge" xml:space="preserve"><value>No badge</value></data>
+  <data name="NoBadgeBody.Text" xml:space="preserve"><value>Plug the badge in with a data USB cable, or switch it on and scan for Bluetooth. It appears here as soon as Windows sees it.</value></data>
+  <data name="NoBadgeTitle.Text" xml:space="preserve"><value>No badge found yet</value></data>
+  <data name="NoFreeSlot" xml:space="preserve"><value>All eight slots are in use. Clear one first.</value></data>
+  <data name="NothingToSend" xml:space="preserve"><value>Every slot is empty. Write a message first.</value></data>
+  <data name="OffsetBox.Header" xml:space="preserve"><value>Move down</value></data>
+  <data name="OpenFailed" xml:space="preserve"><value>{0} is not a GBadge design or is damaged.</value></data>
+  <data name="OpenLink.Content" xml:space="preserve"><value>Open</value></data>
+  <data name="PlayAllToggle.OffContent" xml:space="preserve"><value>Play all messages</value></data>
+  <data name="PlayAllToggle.OnContent" xml:space="preserve"><value>Play all messages</value></data>
+  <data name="PreviewSection.Text" xml:space="preserve"><value>PREVIEW</value></data>
+  <data name="ProblemPl2303Driver" xml:space="preserve"><value>Windows installed Prolific's current driver, which refuses this badge's older PL2303HXA chip on purpose, so nothing can be sent. Switch the badge to Windows' own WinUSB driver: nothing is downloaded, and GBadge drives the chip itself. Alternatively, install an older Prolific driver (3.3.x).</value></data>
+  <data name="ProtocolAuto.Content" xml:space="preserve"><value>Automatic</value></data>
+  <data name="ProtocolDesc.Text" xml:space="preserve"><value>These badges come in two families that look the same. Automatic asks the badge which one it is.</value></data>
+  <data name="ProtocolTitle.Text" xml:space="preserve"><value>Protocol</value></data>
+  <data name="RefreshText.Text" xml:space="preserve"><value>Look again</value></data>
+  <data name="ResultTroubleshoot.Content" xml:space="preserve"><value>Help with the badge</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>The design could not be saved there.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="ScanButton.Content" xml:space="preserve"><value>Scan</value></data>
+  <data name="ScanStart" xml:space="preserve"><value>Scan</value></data>
+  <data name="ScanStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="SendButtonText.Text" xml:space="preserve"><value>Send to badge</value></data>
+  <data name="SendFailedTitle" xml:space="preserve"><value>The badge did not get the messages</value></data>
+  <data name="SendsHere" xml:space="preserve"><value>Sends here</value></data>
+  <data name="SentBody" xml:space="preserve"><value>{0} message(s) are on {1}.</value></data>
+  <data name="SentTitle" xml:space="preserve"><value>Sent</value></data>
+  <data name="SerialBadgeName" xml:space="preserve"><value>LED badge ({0})</value></data>
+  <data name="SettingsSubtitle.Text" xml:space="preserve"><value>Configure GBadge preferences</value></data>
+  <data name="SettingsTitle.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="SiteDesc.Text" xml:space="preserve"><value>Browse the G2806 apps catalog and products.</value></data>
+  <data name="SlotClear.Text" xml:space="preserve"><value>Clear</value></data>
+  <data name="SlotDrawing" xml:space="preserve"><value>Drawing · {0} columns</value></data>
+  <data name="SlotDuplicate.Text" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="SlotEmpty" xml:space="preserve"><value>Empty</value></data>
+  <data name="SlotMoveDown.Text" xml:space="preserve"><value>Move down</value></data>
+  <data name="SlotMoveUp.Text" xml:space="preserve"><value>Move up</value></data>
+  <data name="SlotSubtitle" xml:space="preserve"><value>{0} · speed {1}</value></data>
+  <data name="SlotTitle" xml:space="preserve"><value>Message {0}</value></data>
+  <data name="SlotsHeader.Text" xml:space="preserve"><value>ON THE BADGE</value></data>
+  <data name="SlotsHint.Text" xml:space="preserve"><value>Empty slots are skipped. The badge plays the rest in order; its button steps through them.</value></data>
+  <data name="SlowDesc.Text" xml:space="preserve"><value>Turn on if the badge shows garbled or partial messages after a send</value></data>
+  <data name="SlowTitle.Text" xml:space="preserve"><value>Slow USB transfer</value></data>
+  <data name="SpacingBox.Header" xml:space="preserve"><value>Letter spacing</value></data>
+  <data name="SpeedSlider.Header" xml:space="preserve"><value>Speed</value></data>
+  <data name="SyncBadge" xml:space="preserve"><value>Imitating {0} ({1}).</value></data>
+  <data name="SyncButtonText.Text" xml:space="preserve"><value>Sync</value></data>
+  <data name="SyncHint.Text" xml:space="preserve"><value>The preview already plays only what this badge can do. To match the speed: send, watch the badge and the preview side by side, and move the slider until they scroll together. Sending again restarts both at the same moment.</value></data>
+  <data name="SyncNoBadge" xml:space="preserve"><value>No badge is connected: the preview plays like the common USB badges.</value></data>
+  <data name="SyncReset.Content" xml:space="preserve"><value>Reset</value></data>
+  <data name="SyncSend.Content" xml:space="preserve"><value>Send and restart</value></data>
+  <data name="SyncSlider.Header" xml:space="preserve"><value>Preview speed</value></data>
+  <data name="SyncTitle.Text" xml:space="preserve"><value>Sync the preview with the badge</value></data>
+  <data name="TestButton.Content" xml:space="preserve"><value>Send test</value></data>
+  <data name="TestDesc.Text" xml:space="preserve"><value>Checks the connection and shows dead pixels. Replaces what the badge shows.</value></data>
+  <data name="TestSent" xml:space="preserve"><value>Test pattern sent: every LED should be lit.</value></data>
+  <data name="TestTitle.Text" xml:space="preserve"><value>Light every LED</value></data>
+  <data name="ThemeDark.Content" xml:space="preserve"><value>Dark</value></data>
+  <data name="ThemeDesc.Text" xml:space="preserve"><value>Light, dark, or follow Windows</value></data>
+  <data name="ThemeLight.Content" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeSystem.Content" xml:space="preserve"><value>System</value></data>
+  <data name="ThemeTitle.Text" xml:space="preserve"><value>Theme</value></data>
+  <data name="ThresholdSlider.Header" xml:space="preserve"><value>Threshold</value></data>
+  <data name="TipClear" xml:space="preserve"><value>Clear the drawing</value></data>
+  <data name="TipDeviceChip" xml:space="preserve"><value>Where messages are sent. Click to choose the badge.</value></data>
+  <data name="TipEraser" xml:space="preserve"><value>Eraser</value></data>
+  <data name="TipFlip" xml:space="preserve"><value>Mirror</value></data>
+  <data name="TipInsertIcon" xml:space="preserve"><value>Insert an icon</value></data>
+  <data name="TipInvert" xml:space="preserve"><value>Invert</value></data>
+  <data name="TipPen" xml:space="preserve"><value>Pen (right button erases)</value></data>
+  <data name="TipPlayPause" xml:space="preserve"><value>Play or pause the preview</value></data>
+  <data name="TipRedo" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
+  <data name="TipShiftDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="TipShiftLeft" xml:space="preserve"><value>Move left</value></data>
+  <data name="TipShiftRight" xml:space="preserve"><value>Move right</value></data>
+  <data name="TipShiftUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="TipUndo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
+  <data name="ToolsSection.Text" xml:space="preserve"><value>TOOLS</value></data>
+  <data name="UntitledDesign" xml:space="preserve"><value>Untitled design</value></data>
+  <data name="UseProlificButton.Content" xml:space="preserve"><value>Back to the Prolific driver</value></data>
+  <data name="UseWinUsbAction.Content" xml:space="preserve"><value>Use the Windows driver</value></data>
+  <data name="UseWinUsbButton.Content" xml:space="preserve"><value>Use the Windows driver (WinUSB)</value></data>
+  <data name="VersionFormat" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="WidthBox.Header" xml:space="preserve"><value>Width (columns)</value></data>
+  <data name="WindowEffectDesc.Text" xml:space="preserve"><value>Visual backdrop style</value></data>
+  <data name="WindowEffectTitle.Text" xml:space="preserve"><value>Window effect</value></data>
+</root>

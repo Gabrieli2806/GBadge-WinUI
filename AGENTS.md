@@ -6,7 +6,7 @@ all of the owner's apps live in `../CLAUDE.md`.
 
 ## What it is
 
-A WinUI 3 desktop app (`GBadge.Windows`, .NET 10, Windows App SDK 1.8, x64
+A WinUI 3 desktop app (`GBadge.Windows`, .NET 11, Windows App SDK 1.8, x64
 only, packaged as MSIX) that designs messages for 11 × 44 LED name badges and
 sends them over USB HID (VID 0416, PID 5020), Bluetooth LE (`LSLED`, service
 FEE0, characteristic FEE1), or, for the older B1248W family, a Prolific PL2303
@@ -21,14 +21,14 @@ blank, help), **Settings** (theme, backdrop, preview LED colour, About).
 
 ## Status
 
-- Builds clean (Debug and Release MSIX); 54 unit tests pass.
+- Builds clean (Debug and Release MSIX); 60 unit tests pass.
 - **Tested on hardware (owner's badge):** a PL2303HXA badge (067B:2303,
   44 × 11, "Mini LED" protocol) on WinUSB. Confirmed by the owner: pixel-tile
   text with accents and icons, two messages, scroll and hold, automatic
   protocol detection. Found with `gbadge probe` (variant V5, 38400 baud; the
   badge echoes every byte at 38400 and nothing else).
 - Prolific's 3.9.6.0 driver refuses that chip ("PHASED OUT SINCE 2012"); the
-  owner's badge was switched to WinUSB with `Tools/pl2303-driver.ps1`.
+  owner's badge was switched to WinUSB with `GBadge.Windows/Tools/pl2303-driver.ps1`.
 - Unverified on hardware: snow and flash on Mini LED, the 64-tile memory limit
   (from the vendor's "2 pictures of 12 × 384"), the B1248W protocol, the
   COM-port path (older Prolific driver), the HID and Bluetooth paths, and how
@@ -36,8 +36,12 @@ blank, help), **Settings** (theme, backdrop, preview LED colour, About).
 - Intended to be published as open source; `README.md` says which badge was
   tested and which paths are untested. Keep that table honest. No license file
   yet: the owner has not chosen one.
-- Not done: an MCP server (next free port in `../CLAUDE.md`), Store submission
-  script, a release build of the CLI.
+- MCP server (`Services/BadgeMcp.cs`, G2806.Common.Mcp): `gbadge` on
+  `http://127.0.0.1:47881/mcp`, off until the user turns it on in Settings
+  (`McpEnabled`). Tools: `get_badge` (read only), `show_text` (sends text without
+  touching the user's design), `send_design`, `clear_badge`. `mcp-check.py gbadge`
+  passes 55/55; a real send through MCP is untested (no badge was plugged in).
+- Not done: Store submission script, a release build of the CLI.
 
 ## Rule: install after every change
 
@@ -45,11 +49,15 @@ blank, help), **Settings** (theme, backdrop, preview LED colour, About).
 powershell -ExecutionPolicy Bypass -File install-dev.ps1
 ```
 
-It bumps the third version number (csproj and `Package.appxmanifest`), builds a
-signed Release MSIX with a local test certificate (one UAC prompt the first
-time, to trust `CN=G2806 GBadge Dev`), closes the running app, installs and
-launches it. A change is not done until this succeeded; report the installed
-version. Docs-only changes do not need it.
+It is a five-line wrapper around the `Install-Dev.ps1` of the G2806.Common
+package. It builds a signed Release MSIX with a local test certificate (one UAC
+prompt the first time, to trust `CN=334A4A5F-C172-4419-93DE-B4E9376FFA14`),
+closes the running app, installs and launches it. It edits no file: the version
+is `<AppVersion>` in the csproj (three parts), and the installed one is
+`x.y.z.N` (About shows `x.y.z (dev N)`); bump `<AppVersion>` with the package's
+`Set-AppVersion.ps1` for a release. The manifest's `Identity/@Version` stays
+`1.0.0.0`; the build stamps a copy. A change is not done until this succeeded;
+report the installed version. Docs-only changes do not need it.
 
 ## Commands
 
@@ -58,13 +66,12 @@ version. Docs-only changes do not need it.
 | Build, install, launch | `powershell -ExecutionPolicy Bypass -File install-dev.ps1` |
 | Fast compile check | `dotnet build GBadge.Windows/GBadge.Windows.csproj -c Debug -p:Platform=x64 -r win-x64 -p:GenerateAppxPackageOnBuild=false` |
 | Unit tests | `dotnet test tests/GBadge.Tests` |
-| Command-line sender | `dotnet build tools/GBadge.Cli`, then `tools/GBadge.Cli/bin/Debug/net10.0-windows/gbadge.exe send "text"` |
-| Switch a PL2303 badge's driver | `Tools/pl2303-driver.ps1 -Driver WinUsb` or `-Driver Prolific`, as administrator (the Badge page does this) |
+| Command-line sender | `dotnet build tools/GBadge.Cli`, then `tools/GBadge.Cli/bin/Debug/net11.0-windows/gbadge.exe send "text"` |
+| Switch a PL2303 badge's driver | `GBadge.Windows/Tools/pl2303-driver.ps1 -Driver WinUsb` or `-Driver Prolific`, as administrator (the Badge page does this) |
 | Regenerate icons | `npm install`, then `node generate_icons.js` (source: `Assets/gbadge.svg`) |
 
 Always build the project, never a solution, and pass both `Platform` and the
-runtime identifier. If `dotnet` is not on PATH, `install-dev.ps1` finds an SDK
-by itself (`C:\Program Files\dotnet`, then the Unreal Engine copy).
+runtime identifier.
 
 ## Layout
 
@@ -79,7 +86,8 @@ GBadge.Windows/
                        Pl2303WinUsb (drives the PL2303 chip through WinUSB), BadgeConnectionService
   Services/Rendering/  PixelFont, BadgeIcons, MessageRenderer (text -> pixels), ImageImporter
   Services/Preview/    BadgeAnimation, BadgePlaylist (what the badge shows at time t)
-  Services/            ProjectService (current design, autosave, files), Settings, Theme, Examples
+  Services/            ProjectService (current design, autosave, files), SettingsService
+                       (facade over the library's JsonSettingsStore), Examples
   Controls/            LedPainter (sprite-blitted LED dots), LedDisplay (animated preview),
                        PixelEditor (drawing surface)
   Views/               MainPage, MessagesPage, DevicePage, SettingsPage, SlotItem
@@ -149,11 +157,18 @@ Start reading at `Services/Badge/BadgeProtocol.cs` (the wire format),
 - **Pages.** `MessagesPage` is cached (`NavigationCacheMode.Required`); the
   others are recreated. All subscribe to singletons in `Loaded` and unsubscribe
   in `Unloaded`.
-- **Settings** in `%LOCALAPPDATA%\GBadge\settings.json`, written atomically; an
-  unreadable file is moved to `.corrupt`. The current design is
+- **Settings** in `%LOCALAPPDATA%\GBadge\settings.json`, kept by G2806.Common's
+  `JsonSettingsStore` (default options plus `WriteIndented`, PascalCase keys,
+  written atomically; a file with bad content is moved to `.corrupt`, one that
+  cannot be read is copied to `.unread` before the first save). The current design is
   `current.gbadge` next to it. Swallowed errors go to `app.log`.
-- **Packages** are pinned and few: Windows App SDK, `HidSharp` (same version as
+- **Packages** are pinned and few: `G2806.Common` (from the local feed in
+  `nuget.config`; it brings the Windows App SDK, the shared styles, logging,
+  settings store, theme, About and strings), `HidSharp` (same version as
   InputMapper) and `System.Drawing.Common` (installed fonts and image import).
+  The test project and the CLI link app sources and must not reference
+  `G2806.Common`, so no linked file may name one of its types (`AppLog`, `Loc`,
+  `UiThread`, `SettingsService`).
 - Do not send to the owner's badge from an agent without asking: a send replaces
   what it shows.
 - Comments explain why, in full sentences.

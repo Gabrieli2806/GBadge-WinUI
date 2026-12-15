@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml.Shapes;
-using Windows.ApplicationModel;
 
 namespace GBadge.Windows.Views;
 
@@ -23,48 +22,47 @@ public sealed partial class SettingsPage : Page
     {
         InitializeComponent();
         var settings = SettingsService.Instance.Settings;
-        Select(ThemeCombo, settings.ThemeMode);
-        Select(BackdropCombo, settings.BackdropType);
 
         foreach (var (key, hex) in LedColors)
         {
             var swatch = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
             swatch.Children.Add(new Ellipse { Width = 12, Height = 12, Fill = new SolidColorBrush(LedPainter.ParseColor(hex)) });
             swatch.Children.Add(new TextBlock { Text = Loc.Get(key) });
-            LedColorCombo.Items.Add(new ComboBoxItem { Content = swatch, Tag = hex });
+            var item = new ComboBoxItem { Content = swatch, Tag = hex };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(item, Loc.Get(key));
+            LedColorCombo.Items.Add(item);
         }
         Select(LedColorCombo, settings.LedColor);
+        // A card declared in XAML gets no automation name from its header: screen readers would say "combo box".
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(LedColorCard, Loc.Get("LedColor.Header"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(LedColorCombo, Loc.Get("LedColor.Header"));
 
-        try
+        Appearance.Changed += (theme, backdrop) =>
         {
-            var v = Package.Current.Id.Version;
-            VersionText.Text = Loc.GetFormat("VersionFormat", $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}");
-        }
-        catch
+            var s = SettingsService.Instance.Settings;
+            s.ThemeMode = theme.ToString();
+            s.BackdropType = backdrop.ToString();
+            SettingsService.Instance.Save();
+        };
+
+        AgentsHost.Children.Add(new McpSettingsCard(McpCardHostFactory.For(BadgeMcp.Host, "GBadge",
+            about: "GBadge sends text and pictures to an LED name badge I have plugged in or paired over Bluetooth.",
+            firstCalls: "Once connected, call get_badge and tell me which badge you can see and what it is set to show.",
+            enabled: () => SettingsService.Instance.Settings.McpEnabled,
+            setEnabled: BadgeMcp.SetEnabled)));
+
+        About.Options = new AboutOptions
         {
-        }
+            AppName = "GBadge",
+            Tagline = Loc.Get("AboutTagline"),
+            Note = Loc.Get("AboutNote"),
+        };
         _loading = false;
     }
 
     private static void Select(ComboBox combo, string tag) =>
         combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => string.Equals((string)i.Tag, tag, StringComparison.OrdinalIgnoreCase))
             ?? combo.Items[0];
-
-    private void Theme_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || ThemeCombo.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
-        SettingsService.Instance.Settings.ThemeMode = tag;
-        SettingsService.Instance.Save();
-        ThemeService.Instance.ApplyTheme(tag);
-    }
-
-    private void Backdrop_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || BackdropCombo.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
-        SettingsService.Instance.Settings.BackdropType = tag;
-        SettingsService.Instance.Save();
-        ThemeService.Instance.ApplyBackdrop(tag);
-    }
 
     private void LedColor_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

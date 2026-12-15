@@ -29,8 +29,8 @@ public static class Examples
                 break;
 
             case "party":
-                project.Messages.Add(new BadgeMessage { Text = ":star: PARTY :star:", Bold = true, Mode = BadgeMode.Curtain, Speed = 6, Flash = true });
-                project.Messages.Add(new BadgeMessage { Text = ":note: Let's dance :note:", Mode = BadgeMode.ScrollLeft, Speed = 7, Border = true });
+                project.Messages.Add(new BadgeMessage { Text = Loc.Get("ExamplePartyLine1"), Bold = true, Mode = BadgeMode.Curtain, Speed = 6, Flash = true });
+                project.Messages.Add(new BadgeMessage { Text = Loc.Get("ExamplePartyLine2"), Mode = BadgeMode.ScrollLeft, Speed = 7, Border = true });
                 project.Messages.Add(new BadgeMessage { Text = ":bolt::bolt::bolt:", Mode = BadgeMode.DropDown, Speed = 6 });
                 break;
 

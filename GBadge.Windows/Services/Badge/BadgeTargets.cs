@@ -66,7 +66,7 @@ public sealed class UsbBadgeTarget(HidDevice device) : IBadgeTarget
         catch
         {
         }
-        return "LED badge";
+        return Loc.Get("BadgeNameFallback");
     }
 
     public Task SendAsync(IReadOnlyList<SlotPayload> slots, int brightness, IProgress<double>? progress, CancellationToken cancel) => Task.Run(() =>
@@ -247,7 +247,7 @@ public sealed class SerialBadgeTarget(SerialDevice device) : IBadgeTarget
         }
         catch (Exception ex)
         {
-            App.Log($"Serial open {_port} failed: {ex.Message}");
+            AppLog.Write($"Serial open {_port} failed: {ex.Message}");
             throw new BadgeException(Loc.Get(DriverBlocked ? "ProblemPl2303Driver" : "ErrorSerialOpen"), ex);
         }
 
@@ -256,7 +256,7 @@ public sealed class SerialBadgeTarget(SerialDevice device) : IBadgeTarget
             try
             {
                 var used = Pl2303Badge.Send(Id, new ComLine(stream), SettingsService.Instance.Settings.SerialProtocol, slots, progress, cancel);
-                App.Log($"Sent to {_port} as {used}");
+                AppLog.Write($"Sent to {_port} as {used}");
             }
             catch (Exception ex) when (ex is not OperationCanceledException and not BadgeException)
             {
@@ -326,7 +326,7 @@ public sealed class WinUsbSerialBadgeTarget(Pl2303Device device) : IBadgeTarget
         }
         catch (Exception ex)
         {
-            App.Log($"WinUSB open failed: {ex}");
+            AppLog.Write($"WinUSB open failed: {ex}");
             throw new BadgeException(Loc.GetFormat("ErrorWinUsbOpen", ex.Message), ex);
         }
 
@@ -335,7 +335,7 @@ public sealed class WinUsbSerialBadgeTarget(Pl2303Device device) : IBadgeTarget
             try
             {
                 var used = Pl2303Badge.Send(Id, port, SettingsService.Instance.Settings.SerialProtocol, slots, progress, cancel);
-                App.Log($"Sent over WinUSB as {used}");
+                AppLog.Write($"Sent over WinUSB as {used}");
             }
             catch (Exception ex) when (ex is not OperationCanceledException and not BadgeException)
             {

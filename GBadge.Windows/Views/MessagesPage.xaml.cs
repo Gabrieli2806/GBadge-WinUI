@@ -341,7 +341,7 @@ public sealed partial class MessagesPage : Page
         }
         catch (Exception ex)
         {
-            App.Log($"Capacity: {ex.Message}");
+            AppLog.Write($"Capacity: {ex.Message}");
         }
     }
 
@@ -497,7 +497,9 @@ public sealed partial class MessagesPage : Page
 
     private void MessageText_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (_loading) return;
+        // TextChanged is raised asynchronously, after ShowMessage has reset _loading: the text ShowMessage put
+        // in must not count as an edit (it marked every opened design as changed and rewrote the autosave).
+        if (_loading || MessageText.Text == Current.Text) return;
         Current.Text = MessageText.Text;
         Changed();
     }
@@ -687,7 +689,7 @@ public sealed partial class MessagesPage : Page
         }
         catch (Exception ex)
         {
-            App.Log($"Import failed: {ex.Message}");
+            AppLog.Write($"Import failed: {ex.Message}");
             ShowResult(InfoBarSeverity.Error, Loc.Get("ImportFailed"), null);
             return;
         }
@@ -787,7 +789,7 @@ public sealed partial class MessagesPage : Page
             CloseButtonText = Loc.Get("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
-        var answer = await dialog.ShowAsync();
+        var answer = await Dialogs.ShowAsync(dialog);
         return answer switch
         {
             ContentDialogResult.Primary => await SaveAsync(forceDialog: false),
@@ -806,9 +808,9 @@ public sealed partial class MessagesPage : Page
             : target.Problem is not null ? Loc.Get("DeviceNeedsDriver")
             : target.Link == BadgeLink.Bluetooth ? Loc.GetFormat("DeviceBluetooth", target.Name)
             : Loc.GetFormat("DeviceUsb", target.Name);
-        DeviceDot.Fill = (Brush)Application.Current.Resources[target is null || target.Problem is not null
+        DeviceDot.Fill = Ui.Brush(target is null || target.Problem is not null
             ? "SystemFillColorCautionBrush"
-            : target.Link == BadgeLink.Bluetooth ? "AccentFillColorDefaultBrush" : "SystemFillColorSuccessBrush"];
+            : target.Link == BadgeLink.Bluetooth ? "AccentFillColorDefaultBrush" : "SystemFillColorSuccessBrush");
         SendButton.IsEnabled = !_sending;
         UpdateCapacity();
         UpdateEffectHint();

@@ -3,7 +3,7 @@
          loaded by a test host. The pure-logic sources are compiled in
          instead (protocol, bitmap, font, renderer, preview). -->
     <PropertyGroup>
-        <TargetFramework>net10.0-windows</TargetFramework>
+        <TargetFramework>net11.0-windows</TargetFramework>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
@@ -22,6 +22,7 @@
     <ItemGroup>
         <Compile Include="..\..\GBadge.Windows\Models\BadgeBitmap.cs" Link="Linked\BadgeBitmap.cs" />
         <Compile Include="..\..\GBadge.Windows\Models\BadgeMessage.cs" Link="Linked\BadgeMessage.cs" />
+        <Compile Include="..\..\GBadge.Windows\Models\AppSettings.cs" Link="Linked\AppSettings.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Badge\BadgeProtocol.cs" Link="Linked\BadgeProtocol.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Badge\BadgeComposer.cs" Link="Linked\BadgeComposer.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Badge\SerialBadgeProtocol.cs" Link="Linked\SerialBadgeProtocol.cs" />
@@ -32,5 +33,11 @@
         <Compile Include="..\..\GBadge.Windows\Services\Rendering\MessageRenderer.cs" Link="Linked\MessageRenderer.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Rendering\ImageImporter.cs" Link="Linked\ImageImporter.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Preview\BadgeAnimation.cs" Link="Linked\BadgeAnimation.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- A real settings.json of the app: it must keep loading through G2806.Common's JsonSettingsStore,
+             which reads it with default options plus WriteIndented, as these tests do. -->
+        <None Include="Fixtures\settings.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 </Project>

@@ -91,7 +91,7 @@ public sealed class BadgeConnectionService
         }
         catch (Exception ex)
         {
-            App.Log($"USB watcher unavailable: {ex.Message}");
+            AppLog.Write($"USB watcher unavailable: {ex.Message}");
         }
 
         StartBluetoothScan(TimeSpan.FromSeconds(15));
@@ -129,7 +129,7 @@ public sealed class BadgeConnectionService
         }
         catch (Exception ex)
         {
-            App.Log($"USB scan failed: {ex.Message}");
+            AppLog.Write($"USB scan failed: {ex.Message}");
             found = [];
         }
 
@@ -163,7 +163,7 @@ public sealed class BadgeConnectionService
                 if (args.Error != global::Windows.Devices.Bluetooth.BluetoothError.Success)
                 {
                     BluetoothAvailable = false;
-                    App.Log($"Bluetooth scan stopped: {args.Error}");
+                    AppLog.Write($"Bluetooth scan stopped: {args.Error}");
                 }
                 IsScanning = false;
                 Raise(ScanStateChanged);
@@ -184,7 +184,7 @@ public sealed class BadgeConnectionService
         {
             BluetoothAvailable = false;
             IsScanning = false;
-            App.Log($"Bluetooth scan unavailable: {ex.Message}");
+            AppLog.Write($"Bluetooth scan unavailable: {ex.Message}");
             Raise(ScanStateChanged);
         }
     }
@@ -245,7 +245,7 @@ public sealed class BadgeConnectionService
         }
         catch (Exception ex) when (ex is not BadgeException and not OperationCanceledException)
         {
-            App.Log($"Send failed: {ex}");
+            AppLog.Write($"Send failed: {ex}");
             throw new BadgeException(Loc.GetFormat("ErrorGeneric", ex.Message), ex);
         }
         finally

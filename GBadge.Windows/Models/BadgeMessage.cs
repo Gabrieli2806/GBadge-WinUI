@@ -84,6 +84,27 @@ public sealed class BadgeProject
 
     public List<BadgeMessage> Messages { get; set; } = [];
 
+    /// <summary>
+    /// How a .gbadge file and the autosave are written: indented, enums by name ("Kind": "Text").
+    /// Here, not in ProjectService: that class's static Instance was built before its own options field
+    /// was set, so every autosave failed to load with null options (the enum converter missing).
+    /// </summary>
+    public static readonly System.Text.Json.JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this, JsonOptions);
+
+    /// <summary>Reads a .gbadge file's text; the result is normalized (eight slots). Throws on bad JSON.</summary>
+    public static BadgeProject? FromJson(string json)
+    {
+        var project = System.Text.Json.JsonSerializer.Deserialize<BadgeProject>(json, JsonOptions);
+        project?.Normalize();
+        return project;
+    }
+
     /// <summary>Always exactly eight slots, whatever the file held.</summary>
     public void Normalize()
     {
@@ -103,10 +124,12 @@ public sealed class BadgeProject
         Brightness = Brightness switch { <= 25 => 25, <= 50 => 50, <= 75 => 75, _ => 100 };
     }
 
-    public static BadgeProject CreateDefault()
+    /// <summary>The design a first start shows. The app passes the greeting in the
+    /// user's language; this file is also built into the tests, which have no resources.</summary>
+    public static BadgeProject CreateDefault(string greeting = "Hello! :heart:")
     {
         var project = new BadgeProject();
-        project.Messages.Add(new BadgeMessage { Text = "Hello! :heart:", Mode = BadgeMode.ScrollLeft });
+        project.Messages.Add(new BadgeMessage { Text = greeting, Mode = BadgeMode.ScrollLeft });
         project.Normalize();
         return project;
     }

@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer Padding="36,24,36,24" VerticalScrollBarVisibility="Auto">
+        <Grid>
         <StackPanel Spacing="12" HorizontalAlignment="Stretch" MaxWidth="900">
 
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
@@ -56,7 +57,7 @@
                     <FontIcon Glyph="&#xE702;" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock x:Uid="BluetoothTitle" Text="Bluetooth badges" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <TextBlock x:Name="BluetoothStatus" Text="Badges that advertise as LSLED" Style="{StaticResource SecondaryCaptionStyle}" />
+                        <TextBlock x:Name="BluetoothStatus" x:Uid="BluetoothStatusLabel" Text="Badges that advertise as LSLED" Style="{StaticResource SecondaryCaptionStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                         <ProgressRing x:Name="ScanRing" Width="20" Height="20" IsActive="False" />
@@ -181,5 +182,6 @@
 
             <Border Height="32" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

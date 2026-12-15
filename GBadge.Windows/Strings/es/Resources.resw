@@ -4,13 +4,12 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AboutCreatedBy.Text" xml:space="preserve"><value>Creado por Gabrieli2806</value></data>
-  <data name="AboutNote.Text" xml:space="preserve"><value>GBadge no está afiliado con los fabricantes de los gafetes. El protocolo viene de los proyectos de código abierto led-name-badge-ls32 y Badge Magic. Tus diseños se quedan en este PC.</value></data>
+  <data name="AboutNote" xml:space="preserve"><value>GBadge no está afiliado con los fabricantes de los gafetes. El protocolo viene de los proyectos de código abierto led-name-badge-ls32 y Badge Magic. Tus diseños se quedan en este PC.</value></data>
   <data name="AboutSection.Text" xml:space="preserve"><value>ACERCA DE</value></data>
-  <data name="AboutTagline.Text" xml:space="preserve"><value>Tu gafete LED, diseñado desde tu PC</value></data>
+  <data name="AboutTagline" xml:space="preserve"><value>Tu gafete LED, diseñado desde tu PC</value></data>
   <data name="AddFrameText.Text" xml:space="preserve"><value>Añadir fotograma</value></data>
+  <data name="AgentsSection.Text" xml:space="preserve"><value>AGENTES DE IA (MCP)</value></data>
   <data name="AppearanceSection.Text" xml:space="preserve"><value>APARIENCIA</value></data>
-  <data name="BackdropNone.Content" xml:space="preserve"><value>Ninguno</value></data>
   <data name="BlankButton.Content" xml:space="preserve"><value>En blanco</value></data>
   <data name="BlankDesc.Text" xml:space="preserve"><value>Envía un mensaje apagado, lo más parecido a borrar que tiene el gafete</value></data>
   <data name="BlankSent" xml:space="preserve"><value>El gafete está en blanco.</value></data>
@@ -45,7 +44,6 @@
   <data name="DiscardDontSave" xml:space="preserve"><value>No guardar</value></data>
   <data name="DiscardSave" xml:space="preserve"><value>Guardar</value></data>
   <data name="DiscardTitle" xml:space="preserve"><value>¿Guardar los cambios?</value></data>
-  <data name="DiscordDesc.Text" xml:space="preserve"><value>Informa de errores, pide ayuda y comparte opiniones con la comunidad.</value></data>
   <data name="DisplaySection.Text" xml:space="preserve"><value>PANTALLA</value></data>
   <data name="DitherToggle.Header" xml:space="preserve"><value>Tramado (para fotos)</value></data>
   <data name="DrawingHintAnimation" xml:space="preserve"><value>{0} fotograma(s) de 48 columnas. El gafete muestra las 44 del centro de cada uno.</value></data>
@@ -114,8 +112,8 @@
   <data name="InvertText.Text" xml:space="preserve"><value>Invertir</value></data>
   <data name="KindDrawing.Text" xml:space="preserve"><value>Dibujo</value></data>
   <data name="KindText.Text" xml:space="preserve"><value>Texto</value></data>
-  <data name="LedColorDesc.Text" xml:space="preserve"><value>Ajusta la vista previa a tu gafete. El color de los LED reales no se puede cambiar.</value></data>
-  <data name="LedColorTitle.Text" xml:space="preserve"><value>Color de los LED</value></data>
+  <data name="LedColor.Description" xml:space="preserve"><value>Ajusta la vista previa a tu gafete. El color de los LED reales no se puede cambiar.</value></data>
+  <data name="LedColor.Header" xml:space="preserve"><value>Color de los LED</value></data>
   <data name="MenuExamples.Text" xml:space="preserve"><value>Ejemplos</value></data>
   <data name="MenuNew.Text" xml:space="preserve"><value>Diseño nuevo</value></data>
   <data name="MenuOpen.Text" xml:space="preserve"><value>Abrir…</value></data>
@@ -142,7 +140,6 @@
   <data name="NothingToSend" xml:space="preserve"><value>Todas las ranuras están vacías. Escribe un mensaje primero.</value></data>
   <data name="OffsetBox.Header" xml:space="preserve"><value>Bajar</value></data>
   <data name="OpenFailed" xml:space="preserve"><value>{0} no es un diseño de GBadge o está dañado.</value></data>
-  <data name="OpenLink.Content" xml:space="preserve"><value>Abrir</value></data>
   <data name="PlayAllToggle.OffContent" xml:space="preserve"><value>Reproducir todos los mensajes</value></data>
   <data name="PlayAllToggle.OnContent" xml:space="preserve"><value>Reproducir todos los mensajes</value></data>
   <data name="PreviewSection.Text" xml:space="preserve"><value>VISTA PREVIA</value></data>
@@ -165,7 +162,6 @@
   <data name="SerialBadgeName" xml:space="preserve"><value>Gafete LED ({0})</value></data>
   <data name="SettingsSubtitle.Text" xml:space="preserve"><value>Ajusta las preferencias de GBadge</value></data>
   <data name="SettingsTitle.Text" xml:space="preserve"><value>Configuración</value></data>
-  <data name="SiteDesc.Text" xml:space="preserve"><value>Explora el catálogo de apps y productos de G2806.</value></data>
   <data name="SlotClear.Text" xml:space="preserve"><value>Vaciar</value></data>
   <data name="SlotDrawing" xml:space="preserve"><value>Dibujo · {0} columnas</value></data>
   <data name="SlotDuplicate.Text" xml:space="preserve"><value>Duplicar</value></data>
@@ -192,11 +188,6 @@
   <data name="TestDesc.Text" xml:space="preserve"><value>Comprueba la conexión y muestra los píxeles muertos. Reemplaza lo que muestra el gafete.</value></data>
   <data name="TestSent" xml:space="preserve"><value>Patrón de prueba enviado: todos los LED deberían estar encendidos.</value></data>
   <data name="TestTitle.Text" xml:space="preserve"><value>Encender todos los LED</value></data>
-  <data name="ThemeDark.Content" xml:space="preserve"><value>Oscuro</value></data>
-  <data name="ThemeDesc.Text" xml:space="preserve"><value>Claro, oscuro o el de Windows</value></data>
-  <data name="ThemeLight.Content" xml:space="preserve"><value>Claro</value></data>
-  <data name="ThemeSystem.Content" xml:space="preserve"><value>Sistema</value></data>
-  <data name="ThemeTitle.Text" xml:space="preserve"><value>Tema</value></data>
   <data name="ThresholdSlider.Header" xml:space="preserve"><value>Umbral</value></data>
   <data name="TipClear" xml:space="preserve"><value>Borrar el dibujo</value></data>
   <data name="TipDeviceChip" xml:space="preserve"><value>A dónde se envían los mensajes. Haz clic para elegir el gafete.</value></data>
@@ -217,8 +208,14 @@
   <data name="UseProlificButton.Content" xml:space="preserve"><value>Volver al driver de Prolific</value></data>
   <data name="UseWinUsbAction.Content" xml:space="preserve"><value>Usar el driver de Windows</value></data>
   <data name="UseWinUsbButton.Content" xml:space="preserve"><value>Usar el driver de Windows (WinUSB)</value></data>
-  <data name="VersionFormat" xml:space="preserve"><value>Versión {0}</value></data>
   <data name="WidthBox.Header" xml:space="preserve"><value>Ancho (columnas)</value></data>
-  <data name="WindowEffectDesc.Text" xml:space="preserve"><value>Estilo del fondo de la ventana</value></data>
-  <data name="WindowEffectTitle.Text" xml:space="preserve"><value>Efecto de ventana</value></data>
+  <data name="BadgeNameFallback" xml:space="preserve"><value>Gafete LED</value></data>
+  <data name="BadgePreviewName" xml:space="preserve"><value>Vista previa del gafete</value></data>
+  <data name="BluetoothStatusLabel.Text" xml:space="preserve"><value>Gafetes que se anuncian como LSLED</value></data>
+  <data name="DesignNameLabel.Text" xml:space="preserve"><value>Diseño sin título</value></data>
+  <data name="DeviceChipLabel.Text" xml:space="preserve"><value>Sin gafete</value></data>
+  <data name="ExamplePartyLine1" xml:space="preserve"><value>:star: FIESTA :star:</value></data>
+  <data name="ExamplePartyLine2" xml:space="preserve"><value>:note: ¡A bailar! :note:</value></data>
+  <data name="PixelEditorName" xml:space="preserve"><value>Editor de píxeles</value></data>
+  <data name="SlotTitleLabel.Text" xml:space="preserve"><value>Mensaje 1</value></data>
 </root>

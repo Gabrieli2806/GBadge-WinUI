@@ -29,4 +29,7 @@ public sealed class AppSettings
 
     /// <summary>The .gbadge file the design came from, if any.</summary>
     public string? LastFilePath { get; set; }
+
+    /// <summary>"Let AI agents use GBadge" (MCP on 127.0.0.1:47881). Off until the user turns it on.</summary>
+    public bool McpEnabled { get; set; }
 }

@@ -125,7 +125,7 @@ public sealed partial class DevicePage : Page
         }
         catch (Exception ex)
         {
-            App.Log($"Driver switch failed to start: {ex}");
+            AppLog.Write($"Driver switch failed to start: {ex}");
             code = 1;
         }
         finally
@@ -165,26 +165,26 @@ public sealed partial class DevicePage : Page
             Width = 40,
             Height = 40,
             CornerRadius = new CornerRadius(10),
-            Background = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"],
+            Background = Ui.Brush("AccentFillColorDefaultBrush"),
             Child = new FontIcon
             {
                 Glyph = target.Link == BadgeLink.Bluetooth ? "" : "",
                 FontSize = 18,
-                Foreground = (Brush)Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"],
+                Foreground = Ui.Brush("TextOnAccentFillColorPrimaryBrush"),
             },
         };
         grid.Children.Add(tile);
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 2 };
-        text.Children.Add(new TextBlock { Text = target.Name, Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"] });
-        text.Children.Add(new TextBlock { Text = target.Detail, Style = (Style)Application.Current.Resources["SecondaryCaptionStyle"] });
+        text.Children.Add(new TextBlock { Text = target.Name, Style = Ui.Style("BodyStrongTextBlockStyle") });
+        text.Children.Add(new TextBlock { Text = target.Detail, Style = Ui.Style("SecondaryCaptionStyle") });
         if (target.Problem is not null)
         {
             text.Children.Add(new TextBlock
             {
                 Text = Loc.Get("DeviceNeedsDriver"),
-                Style = (Style)Application.Current.Resources["SecondaryCaptionStyle"],
-                Foreground = (Brush)Application.Current.Resources["SystemFillColorCautionBrush"],
+                Style = Ui.Style("SecondaryCaptionStyle"),
+                Foreground = Ui.Brush("SystemFillColorCautionBrush"),
             });
         }
         Grid.SetColumn(text, 1);
@@ -195,8 +195,8 @@ public sealed partial class DevicePage : Page
         {
             right.Children.Add(new Border
             {
-                Style = (Style)Application.Current.Resources["ChipStyle"],
-                Child = new TextBlock { Text = Loc.Get("SendsHere"), Style = (Style)Application.Current.Resources["ChipTextStyle"] },
+                Style = Ui.Style("ChipStyle"),
+                Child = new TextBlock { Text = Loc.Get("SendsHere"), Style = Ui.Style("ChipTextStyle") },
             });
         }
         if (target is BluetoothBadgeTarget)

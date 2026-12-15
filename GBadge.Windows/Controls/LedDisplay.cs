@@ -32,7 +32,7 @@ public sealed partial class LedDisplay : Grid
         _bitmap = _painter.CreateBitmap();
         _image.Source = _bitmap;
         Children.Add(_image);
-        AutomationProperties.SetName(this, "Badge preview");
+        AutomationProperties.SetName(this, Loc.Get("BadgePreviewName"));
 
         Loaded += (_, _) => { if (IsPlaying) EnsureTimer().Start(); };
         Unloaded += (_, _) => _timer?.Stop();

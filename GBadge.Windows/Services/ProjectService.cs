@@ -7,23 +7,20 @@ namespace GBadge.Windows.Services;
 /// </summary>
 public sealed class ProjectService
 {
-    public static ProjectService Instance { get; } = new();
+    // Static fields are set in the order they are written, and Instance runs the constructor: every static
+    // field the constructor (or what it calls) reads must be declared above Instance. The JSON options live in
+    // BadgeProject for that reason; declared below Instance here, they were null and no autosave ever loaded.
+    private static readonly object FileGate = new();
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() },
-    };
+    public static ProjectService Instance { get; } = new();
 
     private readonly string _autosavePath;
     private Timer? _autosave;
 
     private ProjectService()
     {
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GBadge");
-        Directory.CreateDirectory(folder);
-        _autosavePath = Path.Combine(folder, "current.gbadge");
-        Current = TryRead(_autosavePath) ?? BadgeProject.CreateDefault();
+        _autosavePath = Path.Combine(AppInfo.DataFolder, "current.gbadge");
+        Current = TryRead(_autosavePath) ?? BadgeProject.CreateDefault(Loc.Get("ExampleHelloText"));
         FilePath = SettingsService.Instance.Settings.LastFilePath;
     }
 
@@ -56,7 +53,7 @@ public sealed class ProjectService
     /// <summary>Starts a new, unsaved design: the default one or the given example.</summary>
     public void New(BadgeProject? project = null)
     {
-        Replace(project ?? BadgeProject.CreateDefault(), null);
+        Replace(project ?? BadgeProject.CreateDefault(Loc.Get("ExampleHelloText")), null);
     }
 
     public bool Open(string path)
@@ -80,7 +77,7 @@ public sealed class ProjectService
         }
         catch (Exception ex)
         {
-            App.Log($"Save failed: {ex.Message}");
+            AppLog.Write($"Save failed: {ex.Message}");
             return false;
         }
     }
@@ -104,9 +101,7 @@ public sealed class ProjectService
 
     private void WriteAutosave() => WriteText(_autosavePath, Serialize(Current));
 
-    private static string Serialize(BadgeProject project) => JsonSerializer.Serialize(project, JsonOptions);
-
-    private static readonly object FileGate = new();
+    private static string Serialize(BadgeProject project) => project.ToJson();
 
     private static void WriteText(string path, string json)
     {
@@ -120,7 +115,7 @@ public sealed class ProjectService
             }
             catch (Exception ex)
             {
-                App.Log($"Write failed for {path}: {ex.Message}");
+                AppLog.Write($"Write failed for {path}: {ex.Message}");
             }
         }
     }
@@ -137,13 +132,11 @@ public sealed class ProjectService
         try
         {
             if (!File.Exists(path)) return null;
-            var project = JsonSerializer.Deserialize<BadgeProject>(File.ReadAllText(path), JsonOptions);
-            project?.Normalize();
-            return project;
+            return BadgeProject.FromJson(File.ReadAllText(path));
         }
         catch (Exception ex)
         {
-            App.Log($"Could not read {path}: {ex.Message}");
+            AppLog.Write($"Could not read {path}: {ex.Message}");
             return null;
         }
     }

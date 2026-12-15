@@ -133,11 +133,11 @@ Each text becomes one message slot. It talks to PL2303 badges on WinUSB and
 detects their protocol (or use `--protocol miniled|b1248`); `gbadge probe` tries
 every known protocol and line rate, each writing its own number, which is how
 the tested badge's protocol was found. Build it with
-`dotnet build tools/GBadge.Cli`; the exe is `tools/GBadge.Cli/bin/Debug/net10.0-windows/gbadge.exe`.
+`dotnet build tools/GBadge.Cli`; the exe is `tools/GBadge.Cli/bin/Debug/net11.0-windows/gbadge.exe`.
 
 ## Building
 
-Requires Windows 10 1809 or later, the .NET 10 SDK and the Windows App SDK 1.8
+Requires Windows 10 2004 (build 19041) or later, the .NET 11 SDK and the Windows App SDK 1.8
 build tools (restored from NuGet).
 
 ```powershell

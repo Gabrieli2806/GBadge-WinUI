@@ -34,7 +34,7 @@ public sealed partial class PixelEditor : Grid
         HorizontalAlignment = HorizontalAlignment.Left;
         Children.Add(_image);
         Children.Add(_guides);
-        AutomationProperties.SetName(this, "Pixel editor");
+        AutomationProperties.SetName(this, Loc.Get("PixelEditorName"));
 
         PointerPressed += OnPointerPressed;
         PointerMoved += OnPointerMoved;
@@ -106,7 +106,7 @@ public sealed partial class PixelEditor : Grid
     private void DrawGuides()
     {
         _guides.Children.Clear();
-        var brush = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        var brush = Ui.Brush("AccentFillColorDefaultBrush");
         for (int x = _guideEvery; x < _bitmap.Width; x += _guideEvery)
         {
             var line = new Rectangle { Width = 2, Height = BadgeBitmap.Rows * CellSize, Fill = brush, Opacity = 0.8 };

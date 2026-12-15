@@ -1,0 +1,13 @@
+{
+  "ThemeMode": "System",
+  "BackdropType": "Mica",
+  "LedColor": "#FF3B30",
+  "SlowTransfer": false,
+  "SerialProtocol": "MiniLed",
+  "PreviewSpeed": {
+    "MiniLed": 0.66
+  },
+  "LastBluetoothAddress": null,
+  "LastBluetoothName": null,
+  "LastFilePath": "C:\\Users\\user\\Documents\\hello.gbadge"
+}

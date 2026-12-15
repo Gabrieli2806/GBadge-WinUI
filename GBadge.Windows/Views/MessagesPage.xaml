@@ -29,6 +29,7 @@
     </Page.KeyboardAccelerators>
 
     <ScrollViewer x:Name="PageScroller" Padding="36,24,36,24" VerticalScrollBarVisibility="Auto">
+        <Grid>
         <StackPanel Spacing="16" HorizontalAlignment="Stretch" MaxWidth="1200">
 
             <!-- Page title, the open design, file menu and the send button -->
@@ -38,7 +39,7 @@
                 </Border>
                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                     <TextBlock x:Uid="MessagesTitle" Text="Messages" Style="{StaticResource TitleTextBlockStyle}" />
-                    <TextBlock x:Name="DesignNameText" Text="Untitled design" TextTrimming="CharacterEllipsis"
+                    <TextBlock x:Name="DesignNameText" x:Uid="DesignNameLabel" Text="Untitled design" TextTrimming="CharacterEllipsis"
                                Style="{StaticResource BodyTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
@@ -49,7 +50,7 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Ellipse x:Name="DeviceDot" Width="8" Height="8" VerticalAlignment="Center" />
-                            <TextBlock x:Name="DeviceText" Text="No badge" MaxWidth="180" TextTrimming="CharacterEllipsis"
+                            <TextBlock x:Name="DeviceText" x:Uid="DeviceChipLabel" Text="No badge" MaxWidth="180" TextTrimming="CharacterEllipsis"
                                        Style="{StaticResource ChipTextStyle}" />
                         </StackPanel>
                     </Button>
@@ -215,7 +216,7 @@
                     <Border Style="{StaticResource CardStyle}" Padding="20">
                         <StackPanel Spacing="14">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                <TextBlock x:Name="SlotTitle" Text="Message 1" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="SlotTitle" x:Uid="SlotTitleLabel" Text="Message 1" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
                                 <SelectorBar x:Name="KindSelector" Grid.Column="1" SelectionChanged="KindSelector_SelectionChanged">
                                     <SelectorBarItem x:Name="TextKindItem" x:Uid="KindText" Text="Text">
                                         <SelectorBarItem.Icon><FontIcon Glyph="&#xE8D2;" /></SelectorBarItem.Icon>
@@ -401,5 +402,6 @@
 
             <Border Height="24" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

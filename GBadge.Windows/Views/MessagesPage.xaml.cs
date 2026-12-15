@@ -372,7 +372,7 @@ public sealed partial class MessagesPage : Page
             Preview.Play(BadgeAnimation.For(Current, PreviewFormat, PreviewSpeedFactor), restart);
         }
         if (_paused) Preview.Pause();
-        PlayGlyph.Glyph = _paused ? "" : "";
+        PlayGlyph.Glyph = _paused ? "\uE768" : "\uE769";
     }
 
     /// <summary>The kind of badge the preview imitates: the one sends go to, else the common HID kind.</summary>
@@ -400,7 +400,7 @@ public sealed partial class MessagesPage : Page
         _paused = !_paused;
         if (_paused) Preview.Pause();
         else Preview.Resume();
-        PlayGlyph.Glyph = _paused ? "" : "";
+        PlayGlyph.Glyph = _paused ? "\uE768" : "\uE769";
     }
 
     private void PlayAll_Toggled(object sender, RoutedEventArgs e)

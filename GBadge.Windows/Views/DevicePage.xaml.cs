@@ -168,7 +168,7 @@ public sealed partial class DevicePage : Page
             Background = Ui.Brush("AccentFillColorDefaultBrush"),
             Child = new FontIcon
             {
-                Glyph = target.Link == BadgeLink.Bluetooth ? "" : "",
+                Glyph = target.Link == BadgeLink.Bluetooth ? "\uE702" : "\uE88E",
                 FontSize = 18,
                 Foreground = Ui.Brush("TextOnAccentFillColorPrimaryBrush"),
             },
@@ -201,7 +201,7 @@ public sealed partial class DevicePage : Page
         }
         if (target is BluetoothBadgeTarget)
         {
-            var forget = new Button { Content = new FontIcon { Glyph = "", FontSize = 12 }, Padding = new Thickness(8), Tag = target };
+            var forget = new Button { Content = new FontIcon { Glyph = "\uE711", FontSize = 12 }, Padding = new Thickness(8), Tag = target };
             ToolTipService.SetToolTip(forget, Loc.Get("Forget"));
             AutomationProperties.SetName(forget, Loc.Get("Forget"));
             forget.Click += (_, _) => BadgeConnectionService.Instance.Forget(target);

@@ -87,7 +87,7 @@ else
 try
 {
     using var port = Pl2303WinUsb.Open(devices[0], MiniLedProtocol.BaudRate);
-    var used = Pl2303Badge.Send(devices[0].DevicePath, port, protocol, slots,
+    var used = Pl2303Badge.Send(port, protocol, slots,
         new Progress<double>(p => Console.Write($"\rSending {p:P0}  ")), CancellationToken.None);
     Console.WriteLine($"\rSent {slots.Count} message(s) using the {used} protocol.");
     return 0;

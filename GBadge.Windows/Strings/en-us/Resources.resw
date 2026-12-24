@@ -145,7 +145,7 @@
   <data name="PreviewSection.Text" xml:space="preserve"><value>PREVIEW</value></data>
   <data name="ProblemPl2303Driver" xml:space="preserve"><value>Windows installed Prolific's current driver, which refuses this badge's older PL2303HXA chip on purpose, so nothing can be sent. Switch the badge to Windows' own WinUSB driver: nothing is downloaded, and GBadge drives the chip itself. Alternatively, install an older Prolific driver (3.3.x).</value></data>
   <data name="ProtocolAuto.Content" xml:space="preserve"><value>Automatic</value></data>
-  <data name="ProtocolDesc.Text" xml:space="preserve"><value>These badges come in two families that look the same. Automatic asks the badge which one it is.</value></data>
+  <data name="ProtocolDesc.Text" xml:space="preserve"><value>These badges come in two families that look the same. Automatic recognises the ones that answer; for the others, choose it here.</value></data>
   <data name="ProtocolTitle.Text" xml:space="preserve"><value>Protocol</value></data>
   <data name="RefreshText.Text" xml:space="preserve"><value>Look again</value></data>
   <data name="ResultTroubleshoot.Content" xml:space="preserve"><value>Help with the badge</value></data>
@@ -218,4 +218,28 @@
   <data name="ExamplePartyLine2" xml:space="preserve"><value>:note: Let's dance :note:</value></data>
   <data name="PixelEditorName" xml:space="preserve"><value>Pixel editor</value></data>
   <data name="SlotTitleLabel.Text" xml:space="preserve"><value>Message 1</value></data>
+  <data name="BadgeNotSeen" xml:space="preserve"><value>Remembered; not seen since GBadge started</value></data>
+  <data name="DeviceBluetoothUnseen" xml:space="preserve"><value>Bluetooth · {0} (not seen yet)</value></data>
+  <data name="DriverRestoreFailed" xml:space="preserve"><value>Windows could not finish changing the driver. Unplug the badge, plug it back in and look at this page again before retrying.</value></data>
+  <data name="ErrorDriverSwitching" xml:space="preserve"><value>The badge's driver is being changed. Try again when it finishes.</value></data>
+  <data name="ErrorTooLargeMiniLed" xml:space="preserve"><value>The messages are too long for this badge: it holds about 770 columns of different content in all (parts that repeat count once) and 1,512 columns per message. Shorten or remove one.</value></data>
+  <data name="AutosaveName" xml:space="preserve"><value>The design you were editing</value></data>
+  <data name="ClearedUndo.Content" xml:space="preserve"><value>Undo</value></data>
+  <data name="ClosingSendBody" xml:space="preserve"><value>GBadge closes as soon as the badge has everything. Closing now would leave it half written.</value></data>
+  <data name="ClosingSendNow" xml:space="preserve"><value>Close now</value></data>
+  <data name="ClosingSendTitle" xml:space="preserve"><value>Finishing the send to the badge</value></data>
+  <data name="DesignNewer" xml:space="preserve"><value>This is an example design. The last one is left as it is: update GBadge to open it. What you do here is kept only if you save it to a file.</value></data>
+  <data name="DesignNewerTitle" xml:space="preserve"><value>Your last design was made with a newer version of GBadge</value></data>
+  <data name="ErrorNoAnswer" xml:space="preserve"><value>The badge did not answer, so nothing was sent. Unplug it, plug it back in and try again. If it still does not answer, choose its protocol on the Badge page instead of Automatic.</value></data>
+  <data name="OpenNewer" xml:space="preserve"><value>{0} was made with a newer version of GBadge. Update GBadge to open it.</value></data>
+  <data name="SaveNewer" xml:space="preserve"><value>{0} was made with a newer version of GBadge, so it was not replaced. Use Save as with another name.</value></data>
+  <data name="SendCancelled" xml:space="preserve"><value>Send cancelled. The badge still shows what it had.</value></data>
+  <data name="Sending" xml:space="preserve"><value>Sending…</value></data>
+  <data name="SendingAbout" xml:space="preserve"><value>Sending… It takes about {0} s.</value></data>
+  <data name="SlotCleared" xml:space="preserve"><value>Message {0} was cleared.</value></data>
+  <data name="RescuedBody" xml:space="preserve"><value>GBadge closed on {0} without being able to save this design in its usual place. Do you want to open it?</value></data>
+  <data name="RescuedDelete" xml:space="preserve"><value>Delete it</value></data>
+  <data name="RescuedLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="RescuedOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="RescuedTitle" xml:space="preserve"><value>There is a design that was not saved</value></data>
 </root>

@@ -1,4 +1,5 @@
 using G2806.Common.Lifecycle;
+using G2806.Common.Storage;
 using G2806.Common.Theming;
 using Microsoft.Windows.AppLifecycle;
 using Windows.ApplicationModel.Activation;
@@ -8,6 +9,8 @@ namespace GBadge.Windows;
 public partial class App : Application
 {
     public static Window? MainWindow { get; private set; }
+
+    private static AppExit? _exit;
 
     public App()
     {
@@ -43,12 +46,13 @@ public partial class App : Application
             MinHeight = 640,
         });
         MainWindow = window;
-        window.AppWindow.Closing += (_, _) => Shutdown();
+        _exit = new AppExit(window, Shutdown);
 
         var frame = new Frame();
         window.Content = frame;
         ThemeService.Instance.Initialize(window,
             AppearanceValues.ParseTheme(settings.ThemeMode), AppearanceValues.ParseBackdrop(settings.BackdropType));
+        StorageNotice.Attach(window);
         frame.Navigate(typeof(MainPage));
         if (frame.Content is MainPage page)
             window.SetTitleBar(page.TitleBarElement);
@@ -63,13 +67,16 @@ public partial class App : Application
         window.Activate();
     }
 
-    /// <summary>Opens the .gbadge file Windows launched the app with, if there is one.</summary>
+    /// <summary>Hands over the .gbadge file Windows launched the app with, if there is one.</summary>
     private static void OpenFileFrom(AppActivationArguments? args)
     {
         if (args is null || args.Kind != ExtendedActivationKind.File || args.Data is not IFileActivatedEventArgs files) return;
         var path = files.Files.FirstOrDefault()?.Path;
-        if (path is not null && ProjectService.Instance.Open(path))
-            MainPage.Current?.SelectNavTag("messages");
+        if (path is null) return;
+
+        // The Messages page opens it: it asks first when the design on screen would be lost.
+        ProjectService.Instance.RequestOpen(path);
+        MainPage.Current?.SelectNavTag("messages");
     }
 
     private static void Shutdown()

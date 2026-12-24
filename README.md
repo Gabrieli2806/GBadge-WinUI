@@ -26,9 +26,10 @@ work, but have not been confirmed. Reports are very welcome (see
 | Newer USB badges ("LS32 Custm HID") | HID device, VID `0416` PID `5020` | "wang" | Should work, untested |
 | Bluetooth badges | Bluetooth LE device named `LSLED` | "wang" | Should work, untested |
 
-The two PL2303 families look identical from the outside. GBadge tells them apart
-by itself (a Mini LED badge echoes what it receives); the **Badge** page can also
-force one. Either works with WinUSB (recommended, below) or with an older Prolific
+The two PL2303 families look identical from the outside. GBadge
+recognises a Mini LED badge by itself, because it echoes what it receives. A badge
+that does not answer gets nothing until you choose its protocol on the **Badge**
+page, which is what a B1248W badge needs. Either works with WinUSB (recommended, below) or with an older Prolific
 driver as a COM port; the COM-port path is untested.
 
 Not supported: other sizes and badges that need a different vendor app.
@@ -104,7 +105,7 @@ Linux `pl2303` driver uses) and the badge stops appearing as a COM port.
   device in Device Manager and plug it back in.
 
 **An older Prolific driver (3.3.x).** The badge then stays a COM port and GBadge
-uses it as one, with the same automatic protocol detection. Some Windows 11 builds reject these old drivers, and Windows
+uses it as one, with the same protocol detection. Some Windows 11 builds reject these old drivers, and Windows
 Update may put the new one back; the open-source
 [pl2303-legacy](https://github.com/johnstevenson/pl2303-legacy) project helps
 with both. This path has not been tested with GBadge.
@@ -130,7 +131,7 @@ gbadge test
 ```
 
 Each text becomes one message slot. It talks to PL2303 badges on WinUSB and
-detects their protocol (or use `--protocol miniled|b1248`); `gbadge probe` tries
+recognises Mini LED ones (for a B1248W badge, use `--protocol b1248`); `gbadge probe` tries
 every known protocol and line rate, each writing its own number, which is how
 the tested badge's protocol was found. Build it with
 `dotnet build tools/GBadge.Cli`; the exe is `tools/GBadge.Cli/bin/Debug/net11.0-windows/gbadge.exe`.

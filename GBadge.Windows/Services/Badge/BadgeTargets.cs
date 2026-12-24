@@ -5,36 +5,6 @@ using Windows.Devices.Bluetooth.GenericAttributeProfile;
 
 namespace GBadge.Windows.Services.Badge;
 
-public enum BadgeLink { Usb, Serial, Bluetooth }
-
-/// <summary>A send that did not reach the badge, with a message meant for the user.</summary>
-public sealed class BadgeException(string message, Exception? inner = null) : Exception(message, inner);
-
-/// <summary>A badge the app can write to.</summary>
-public interface IBadgeTarget
-{
-    BadgeLink Link { get; }
-
-    /// <summary>Stable across rescans, so the selection survives a refresh.</summary>
-    string Id { get; }
-
-    string Name { get; }
-
-    string Detail { get; }
-
-    /// <summary>
-    /// Set when Windows sees the badge but cannot talk to it (a driver that
-    /// refuses the chip); the text says what to do about it.
-    /// </summary>
-    string? Problem => null;
-
-    /// <summary>Which wire format the badge speaks; it decides capacity and the effects it has.</summary>
-    BadgeFormat Format { get; }
-
-    Task SendAsync(IReadOnlyList<SlotPayload> slots, int brightness, IProgress<double>? progress, CancellationToken cancel);
-}
-
-
 /// <summary>
 /// The USB version: a plain HID device, VID 0416 PID 5020 ("LS32 Custm HID"),
 /// written in 64-byte output reports with report ID 0.
@@ -76,7 +46,7 @@ public sealed class UsbBadgeTarget(HidDevice device) : IBadgeTarget
         try
         {
             if (!device.TryOpen(out stream))
-                throw new BadgeException(Loc.Get("ErrorUsbOpen"));
+                throw new BadgeException(BadgeError.OpenFailed, Loc.Get("ErrorUsbOpen"));
         }
         catch (BadgeException)
         {
@@ -84,7 +54,7 @@ public sealed class UsbBadgeTarget(HidDevice device) : IBadgeTarget
         }
         catch (Exception ex)
         {
-            throw new BadgeException(Loc.Get("ErrorUsbOpen"), ex);
+            throw new BadgeException(BadgeError.OpenFailed, Loc.Get("ErrorUsbOpen"), ex);
         }
 
         using (stream)
@@ -98,9 +68,10 @@ public sealed class UsbBadgeTarget(HidDevice device) : IBadgeTarget
 
             var report = new byte[reportLength];
             int reports = payload.Length / BadgeProtocol.ReportSize;
+            // Not between reports: half a payload would stay on the badge.
+            cancel.ThrowIfCancellationRequested();
             for (int i = 0; i < reports; i++)
             {
-                cancel.ThrowIfCancellationRequested();
                 Array.Clear(report);
                 Buffer.BlockCopy(payload, i * BadgeProtocol.ReportSize, report, 1, BadgeProtocol.ReportSize);
                 try
@@ -109,7 +80,7 @@ public sealed class UsbBadgeTarget(HidDevice device) : IBadgeTarget
                 }
                 catch (Exception ex)
                 {
-                    throw new BadgeException(Loc.Get("ErrorUsbWrite"), ex);
+                    throw new BadgeException(BadgeError.WriteFailed, Loc.Get("ErrorUsbWrite"), ex);
                 }
                 progress?.Report((i + 1) / (double)reports);
 
@@ -124,7 +95,7 @@ public sealed class UsbBadgeTarget(HidDevice device) : IBadgeTarget
 /// The Bluetooth LE version, advertised as "LSLED": the same payload,
 /// written 16 bytes at a time to characteristic FEE1 of service FEE0.
 /// </summary>
-public sealed class BluetoothBadgeTarget(ulong address, string name) : IBadgeTarget
+public sealed class BluetoothBadgeTarget(ulong address, string name, bool seen = true) : IBadgeTarget
 {
     public static readonly Guid ServiceUuid = new("0000fee0-0000-1000-8000-00805f9b34fb");
     public static readonly Guid CharacteristicUuid = new("0000fee1-0000-1000-8000-00805f9b34fb");
@@ -133,6 +104,8 @@ public sealed class BluetoothBadgeTarget(ulong address, string name) : IBadgeTar
     public BadgeLink Link => BadgeLink.Bluetooth;
 
     public ulong Address => address;
+
+    public bool Seen => seen;
 
     public string Id => $"ble:{address:X12}";
 
@@ -149,36 +122,37 @@ public sealed class BluetoothBadgeTarget(ulong address, string name) : IBadgeTar
     {
         var payload = BadgeProtocol.Build(slots, brightness, DateTime.Now);
         using var device = await BluetoothLEDevice.FromBluetoothAddressAsync(address).AsTask(cancel)
-            ?? throw new BadgeException(Loc.Get("ErrorBleNotFound"));
+            ?? throw new BadgeException(BadgeError.NotFound, Loc.Get("ErrorBleNotFound"));
 
         var services = await device.GetGattServicesForUuidAsync(ServiceUuid, BluetoothCacheMode.Uncached).AsTask(cancel);
         if (services.Status != GattCommunicationStatus.Success || services.Services.Count == 0)
-            throw new BadgeException(Loc.Get("ErrorBleService"));
+            throw new BadgeException(NoService(services.Status), Loc.Get("ErrorBleService"), GattFailure("services", services.Status));
 
         try
         {
             var service = services.Services[0];
             var characteristics = await service.GetCharacteristicsForUuidAsync(CharacteristicUuid, BluetoothCacheMode.Uncached).AsTask(cancel);
             if (characteristics.Status != GattCommunicationStatus.Success || characteristics.Characteristics.Count == 0)
-                throw new BadgeException(Loc.Get("ErrorBleService"));
+                throw new BadgeException(NoService(characteristics.Status), Loc.Get("ErrorBleService"), GattFailure("characteristics", characteristics.Status));
 
             var characteristic = characteristics.Characteristics[0];
             bool withResponse = characteristic.CharacteristicProperties.HasFlag(GattCharacteristicProperties.Write);
             var option = withResponse ? GattWriteOption.WriteWithResponse : GattWriteOption.WriteWithoutResponse;
 
             int chunks = (payload.Length + ChunkSize - 1) / ChunkSize;
+            // From the first write on, nothing stops the send: half a payload would stay on the badge.
+            cancel.ThrowIfCancellationRequested();
             for (int i = 0; i < chunks; i++)
             {
-                cancel.ThrowIfCancellationRequested();
                 int length = Math.Min(ChunkSize, payload.Length - i * ChunkSize);
                 var buffer = payload.AsBuffer(i * ChunkSize, length);
-                var result = await characteristic.WriteValueWithResultAsync(buffer, option).AsTask(cancel);
+                var result = await characteristic.WriteValueWithResultAsync(buffer, option);
                 if (result.Status != GattCommunicationStatus.Success)
-                    throw new BadgeException(Loc.Get("ErrorBleWrite"));
+                    throw new BadgeException(BadgeError.WriteFailed, Loc.Get("ErrorBleWrite"), GattFailure($"write {i + 1} of {chunks}", result.Status));
                 progress?.Report((i + 1) / (double)chunks);
 
                 // Without acknowledgements nothing paces the writes, so the badge gets a moment.
-                if (!withResponse) await Task.Delay(20, cancel);
+                if (!withResponse) await Task.Delay(20);
             }
         }
         finally
@@ -186,6 +160,13 @@ public sealed class BluetoothBadgeTarget(ulong address, string name) : IBadgeTar
             foreach (var s in services.Services) s.Dispose();
         }
     }
+
+    /// <summary>Windows hands out a device it remembers even when it is off; only the first question shows it.</summary>
+    private static BadgeError NoService(GattCommunicationStatus status) =>
+        status == GattCommunicationStatus.Unreachable ? BadgeError.NotFound : BadgeError.NotABadge;
+
+    /// <summary>What Windows said, for the log; the user gets the sentence.</summary>
+    private static InvalidOperationException GattFailure(string step, GattCommunicationStatus status) => new($"GATT {step}: {status}");
 }
 
 /// <summary>
@@ -209,7 +190,10 @@ public sealed class SerialBadgeTarget(SerialDevice device) : IBadgeTarget
 
     public string Detail => $"USB · PL2303 · {_port}";
 
-    public BadgeFormat Format => Pl2303Badge.FormatFor(Id, SettingsService.Instance.Settings.SerialProtocol);
+    public BadgeFormat Format => Pl2303Badge.FormatFor(SettingsService.Instance.Settings.SerialProtocol);
+
+    public TimeSpan? Duration(IReadOnlyList<SlotPayload> slots) =>
+        Pl2303Badge.Duration(SettingsService.Instance.Settings.SerialProtocol, slots);
 
     /// <summary>
     /// Prolific's current driver deliberately refuses the PL2303HXA and other
@@ -247,20 +231,19 @@ public sealed class SerialBadgeTarget(SerialDevice device) : IBadgeTarget
         }
         catch (Exception ex)
         {
-            AppLog.Write($"Serial open {_port} failed: {ex.Message}");
-            throw new BadgeException(Loc.Get(DriverBlocked ? "ProblemPl2303Driver" : "ErrorSerialOpen"), ex);
+            throw new BadgeException(DriverBlocked ? BadgeError.Driver : BadgeError.OpenFailed, Loc.Get(DriverBlocked ? "ProblemPl2303Driver" : "ErrorSerialOpen"), ex);
         }
 
         using (stream)
         {
             try
             {
-                var used = Pl2303Badge.Send(Id, new ComLine(stream), SettingsService.Instance.Settings.SerialProtocol, slots, progress, cancel);
+                var used = Pl2303Badge.Send(new ComLine(stream), SettingsService.Instance.Settings.SerialProtocol, slots, progress, cancel);
                 AppLog.Write($"Sent to {_port} as {used}");
             }
-            catch (Exception ex) when (ex is not OperationCanceledException and not BadgeException)
+            catch (Exception ex) when (ex is not BadgeException and not BadgeNoAnswerException and not OperationCanceledException)
             {
-                throw new BadgeException(Loc.Get("ErrorUsbWrite"), ex);
+                throw new BadgeException(BadgeError.WriteFailed, Loc.Get("ErrorUsbWrite"), ex);
             }
         }
     }, cancel);
@@ -315,7 +298,10 @@ public sealed class WinUsbSerialBadgeTarget(Pl2303Device device) : IBadgeTarget
 
     public string Detail => "USB · PL2303 · WinUSB";
 
-    public BadgeFormat Format => Pl2303Badge.FormatFor(Id, SettingsService.Instance.Settings.SerialProtocol);
+    public BadgeFormat Format => Pl2303Badge.FormatFor(SettingsService.Instance.Settings.SerialProtocol);
+
+    public TimeSpan? Duration(IReadOnlyList<SlotPayload> slots) =>
+        Pl2303Badge.Duration(SettingsService.Instance.Settings.SerialProtocol, slots);
 
     public Task SendAsync(IReadOnlyList<SlotPayload> slots, int brightness, IProgress<double>? progress, CancellationToken cancel) => Task.Run(() =>
     {
@@ -326,20 +312,19 @@ public sealed class WinUsbSerialBadgeTarget(Pl2303Device device) : IBadgeTarget
         }
         catch (Exception ex)
         {
-            AppLog.Write($"WinUSB open failed: {ex}");
-            throw new BadgeException(Loc.GetFormat("ErrorWinUsbOpen", ex.Message), ex);
+            throw new BadgeException(BadgeError.OpenFailed, Loc.GetFormat("ErrorWinUsbOpen", ex.Message), ex);
         }
 
         using (port)
         {
             try
             {
-                var used = Pl2303Badge.Send(Id, port, SettingsService.Instance.Settings.SerialProtocol, slots, progress, cancel);
+                var used = Pl2303Badge.Send(port, SettingsService.Instance.Settings.SerialProtocol, slots, progress, cancel);
                 AppLog.Write($"Sent over WinUSB as {used}");
             }
-            catch (Exception ex) when (ex is not OperationCanceledException and not BadgeException)
+            catch (Exception ex) when (ex is not BadgeException and not BadgeNoAnswerException and not OperationCanceledException)
             {
-                throw new BadgeException(Loc.Get("ErrorUsbWrite"), ex);
+                throw new BadgeException(BadgeError.WriteFailed, Loc.Get("ErrorUsbWrite"), ex);
             }
         }
     }, cancel);

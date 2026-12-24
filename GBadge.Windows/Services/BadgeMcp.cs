@@ -40,7 +40,8 @@ public static class BadgeMcp
         });
 
         host.Tools.Add(new McpTool("get_badge", "Get badge",
-            "The badges GBadge can see (the selected one receives sends), whether a send is running, and the " +
+            "The badges GBadge knows (the selected one receives sends; seen is false for a Bluetooth badge remembered " +
+            "from before that has not been heard since GBadge started, so it may be off), whether a send is running, and the " +
             "design open in the app (8 message slots, empty ones left out). Returns JSON.",
             GetBadgeAsync)
         { ReadOnly = true });
@@ -83,6 +84,7 @@ public static class BadgeMcp
                 link = t.Link.ToString(),
                 format = t.Format.ToString(),
                 problem = t.Problem,
+                seen = t.Seen,
                 selected = t.Id == selected?.Id,
             }).ToArray(),
             sending = service.IsSending,
@@ -120,14 +122,14 @@ public static class BadgeMcp
         CancellationToken cancel = default)
     {
         text = (text ?? "").Trim();
-        if (text.Length == 0) throw new McpToolException("text is empty.");
-        if (text.Length > 250) throw new McpToolException("text is longer than 250 characters.");
+        if (text.Length == 0) throw new McpToolException("INVALID_ARGUMENT: text is empty.");
+        if (text.Length > 250) throw new McpToolException("INVALID_ARGUMENT: text is longer than 250 characters.");
         if (!Enum.TryParse<BadgeMode>(mode, ignoreCase: true, out var effect) || !Enum.IsDefined(effect))
-            throw new McpToolException($"Unknown mode '{mode}'. Use one of: {string.Join(", ", Enum.GetNames<BadgeMode>())}.");
+            throw new McpToolException($"INVALID_ARGUMENT: unknown mode '{mode}'. Use one of: {string.Join(", ", Enum.GetNames<BadgeMode>())}.");
         if (speed is < BadgeMessage.MinSpeed or > BadgeMessage.MaxSpeed)
-            throw new McpToolException("speed must be 1 to 8.");
+            throw new McpToolException("INVALID_ARGUMENT: speed must be 1 to 8.");
         if (brightness is not null and not (25 or 50 or 75 or 100))
-            throw new McpToolException("brightness must be 25, 50, 75 or 100.");
+            throw new McpToolException("INVALID_ARGUMENT: brightness must be 25, 50, 75 or 100.");
 
         var message = new BadgeMessage { Text = text, Mode = effect, Speed = speed, Flash = flash, Border = border, Invert = invert };
         return SendAsync(() => new[] { BadgeComposer.ToSlot(message) }, brightness, $"Sent \"{text}\"", cancel);
@@ -137,7 +139,7 @@ public static class BadgeMcp
         => SendAsync(() =>
         {
             var slots = BadgeComposer.Compose(ProjectService.Instance.Current).Slots;
-            if (slots.Count == 0) throw new McpToolException("The design has no messages. Use show_text instead.");
+            if (slots.Count == 0) throw new McpToolException("EMPTY_DESIGN: The design has no messages. Use show_text instead.");
             return slots;
         }, null, "Sent the design", cancel);
 
@@ -149,16 +151,16 @@ public static class BadgeMcp
         {
             var service = BadgeConnectionService.Instance;
             var target = service.Selected
-                ?? throw new McpToolException("No badge is connected. Plug one in, or turn it on and scan for Bluetooth badges in GBadge.");
-            if (target.Problem is { } problem) throw new McpToolException(problem);
+                ?? throw new McpToolException(BadgeAgentErrors.Text(BadgeError.NoBadge));
+            if (target.Problem is not null) throw new McpToolException(BadgeAgentErrors.Text(BadgeError.Driver));
             try
             {
                 await service.SendAsync(slots(), brightness ?? ProjectService.Instance.Current.Brightness, null, cancel);
             }
             catch (BadgeException ex)
             {
-                // Its text is meant for the user and says what to do.
-                throw new McpToolException(ex.Message);
+                // Its own text is for the user, in the user's language.
+                throw new McpToolException(BadgeAgentErrors.Text(ex.Error, ex.Format));
             }
             return $"{done} to {target.Name}.";
         });

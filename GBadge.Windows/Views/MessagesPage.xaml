@@ -108,6 +108,12 @@
                 </InfoBar.ActionButton>
             </InfoBar>
 
+            <InfoBar x:Name="ClearedBar" IsOpen="False" IsClosable="True">
+                <InfoBar.ActionButton>
+                    <Button x:Uid="ClearedUndo" Content="Undo" Click="ClearedUndo_Click" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
             <!-- The live preview, as the badge will play it -->
             <Border Style="{StaticResource CardStyle}" Padding="20">
                 <StackPanel Spacing="14">
@@ -153,7 +159,7 @@
                         </StackPanel>
                     </Grid>
 
-                    <ProgressBar x:Name="SendProgress" Maximum="1" Visibility="Collapsed" />
+                    <controls:SendPanel x:Name="Sending" />
                 </StackPanel>
             </Border>
 

@@ -17,8 +17,6 @@ namespace GBadge.Windows.Views;
 /// </summary>
 public sealed partial class MessagesPage : Page
 {
-    private const int UndoLimit = 60;
-
     private static readonly BadgeMode[] Modes =
     [
         BadgeMode.ScrollLeft, BadgeMode.ScrollRight, BadgeMode.ScrollUp, BadgeMode.ScrollDown,
@@ -28,8 +26,8 @@ public sealed partial class MessagesPage : Page
     private static List<string>? _installedFonts;
 
     private readonly ObservableCollection<SlotItem> _slots = [];
-    private readonly Stack<string?> _undo = new();
-    private readonly Stack<string?> _redo = new();
+    private readonly DrawingHistory _history = new();
+    private readonly ClearedMessage _cleared = new();
     private readonly DispatcherQueueTimer _refreshTimer;
     private readonly List<int> _playlistSlots = [];
     private int _selected;
@@ -41,9 +39,13 @@ public sealed partial class MessagesPage : Page
     private bool _restartPending;
     private bool _sending;
 
+    /// <summary>The page, which is cached: the same one for the whole run.</summary>
+    public static MessagesPage? Instance { get; private set; }
+
     public MessagesPage()
     {
         InitializeComponent();
+        Instance = this;
         NavigationCacheMode = Microsoft.UI.Xaml.Navigation.NavigationCacheMode.Required;
 
         _refreshTimer = DispatcherQueue.CreateTimer();
@@ -78,12 +80,17 @@ public sealed partial class MessagesPage : Page
             ProjectService.Instance.ProjectReplaced += OnProjectReplaced;
             BadgeConnectionService.Instance.TargetsChanged += UpdateDevice;
             ApplyLedColor();
+            ProjectService.Instance.OpenRequested += OpenRequestedFile;
             LoadProject(keepSelection: true);
             UpdateDevice();
+            if (ProjectService.Instance.TakeNewerNotice())
+                ShowResult(InfoBarSeverity.Warning, Loc.Get("DesignNewer"), Loc.Get("DesignNewerTitle"));
+            OpenWaiting();
         };
         Unloaded += (_, _) =>
         {
             ProjectService.Instance.ProjectReplaced -= OnProjectReplaced;
+            ProjectService.Instance.OpenRequested -= OpenRequestedFile;
             BadgeConnectionService.Instance.TargetsChanged -= UpdateDevice;
         };
     }
@@ -237,8 +244,7 @@ public sealed partial class MessagesPage : Page
             SpeedSlider.Value = m.Speed;
             FlashToggle.IsOn = m.Flash;
             BorderToggle.IsOn = m.Border;
-            _undo.Clear();
-            _redo.Clear();
+            _history.Show(m);
             ShowKindPanels();
         }
         finally
@@ -285,8 +291,8 @@ public sealed partial class MessagesPage : Page
         DrawingHint.Text = animation
             ? Loc.GetFormat("DrawingHintAnimation", frames)
             : Loc.Get("DrawingHintScreen");
-        UndoButton.IsEnabled = _undo.Count > 0;
-        RedoButton.IsEnabled = _redo.Count > 0;
+        UndoButton.IsEnabled = _history.CanUndo;
+        RedoButton.IsEnabled = _history.CanRedo;
     }
 
     /// <summary>Records an edit; the follow-up work runs a moment later, once.</summary>
@@ -308,6 +314,7 @@ public sealed partial class MessagesPage : Page
         UpdatePreview(_restartPending);
         _restartPending = false;
         UpdateDesignName();
+        if (!_cleared.CanUndo(Project)) ClearedBar.IsOpen = false;
     }
 
     private void UpdateSlot(int index)
@@ -459,9 +466,28 @@ public sealed partial class MessagesPage : Page
     {
         int index = SlotOf(sender);
         if (index < 0) return;
-        Project.Messages[index] = new BadgeMessage();
+        if (Project.Messages[index].HasContent)
+        {
+            _cleared.Clear(Project, index);
+            ClearedBar.Message = Loc.GetFormat("SlotCleared", index + 1);
+            ClearedBar.IsOpen = true;
+        }
+        else
+        {
+            Project.Messages[index] = new BadgeMessage();
+        }
         UpdateSlot(index);
         if (index == _selected) ShowMessage(index);
+        Changed(restartPreview: true);
+    }
+
+    private void ClearedUndo_Click(object sender, RoutedEventArgs e)
+    {
+        ClearedBar.IsOpen = false;
+        int index = _cleared.Undo(Project);
+        if (index < 0) return;
+        UpdateSlot(index);
+        SelectSlot(index);
         Changed(restartPreview: true);
     }
 
@@ -569,15 +595,7 @@ public sealed partial class MessagesPage : Page
 
     private void PushUndo()
     {
-        _undo.Push(Current.Drawing);
-        while (_undo.Count > UndoLimit)
-        {
-            // Stack has no RemoveLast; trimming rebuilds it, which only happens at the limit.
-            var keep = _undo.Take(UndoLimit).Reverse().ToList();
-            _undo.Clear();
-            foreach (var k in keep) _undo.Push(k);
-        }
-        _redo.Clear();
+        _history.Push(Current.Drawing);
         UndoButton.IsEnabled = true;
         RedoButton.IsEnabled = false;
     }
@@ -594,15 +612,19 @@ public sealed partial class MessagesPage : Page
         Changed();
     }
 
-    private void Undo_Click(object sender, RoutedEventArgs e) => StepHistory(_undo, _redo);
-
-    private void Redo_Click(object sender, RoutedEventArgs e) => StepHistory(_redo, _undo);
-
-    private void StepHistory(Stack<string?> from, Stack<string?> to)
+    private void Undo_Click(object sender, RoutedEventArgs e)
     {
-        if (Current.Kind != ContentKind.Drawing || from.Count == 0) return;
-        to.Push(Current.Drawing);
-        Current.Drawing = from.Pop();
+        if (Current.Kind == ContentKind.Drawing && _history.CanUndo) ShowStep(_history.Undo(Current.Drawing));
+    }
+
+    private void Redo_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current.Kind == ContentKind.Drawing && _history.CanRedo) ShowStep(_history.Redo(Current.Drawing));
+    }
+
+    private void ShowStep(string? drawing)
+    {
+        Current.Drawing = drawing;
         Editor.Bitmap = BadgeBitmap.FromBase64(Current.Drawing);
         UpdateDrawingControls();
         Changed();
@@ -729,8 +751,57 @@ public sealed partial class MessagesPage : Page
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
-        if (!ProjectService.Instance.Open(file.Path))
-            ShowResult(InfoBarSeverity.Error, Loc.GetFormat("OpenFailed", file.Name), null);
+        ShowOpenProblem(ProjectService.Instance.Open(file.Path), file.Name);
+    }
+
+    private void ShowOpenProblem(OpenResult result, string name)
+    {
+        if (result is OpenResult.Unreadable or OpenResult.Newer)
+            ShowResult(InfoBarSeverity.Error, Loc.GetFormat(result == OpenResult.Newer ? "OpenNewer" : "OpenFailed", name), null);
+    }
+
+    private async void OpenWaiting()
+    {
+        await OfferRescuedAsync();
+        OpenRequestedFile();
+    }
+
+    /// <summary>Offers the designs that earlier runs could not autosave. Not now: the next start asks again.</summary>
+    private async Task OfferRescuedAsync()
+    {
+        foreach (var path in ProjectService.Instance.TakeRescued())
+        {
+            var answer = await Dialogs.ShowQueuedAsync(new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = Loc.Get("RescuedTitle"),
+                Content = new TextBlock
+                {
+                    Text = Loc.GetFormat("RescuedBody", File.GetLastWriteTime(path).ToString("g")),
+                    TextWrapping = TextWrapping.Wrap,
+                },
+                PrimaryButtonText = Loc.Get("RescuedOpen"),
+                SecondaryButtonText = Loc.Get("RescuedDelete"),
+                CloseButtonText = Loc.Get("RescuedLater"),
+                DefaultButton = ContentDialogButton.Primary,
+            });
+            if (answer == ContentDialogResult.Secondary)
+            {
+                ProjectService.Instance.DeleteRescued(path);
+                continue;
+            }
+            // Only one can be open; the others wait for the next start.
+            if (answer == ContentDialogResult.Primary && await ConfirmDiscardAsync())
+                ShowOpenProblem(ProjectService.Instance.OpenRescued(path), Path.GetFileName(path));
+            return;
+        }
+    }
+
+    /// <summary>Opens the file Windows asked for with a double click, if one waits.</summary>
+    private async void OpenRequestedFile()
+    {
+        if (ProjectService.Instance.TakeOpenRequest() is not { } path) return;
+        ShowOpenProblem(await ProjectService.Instance.OpenAsync(path, ConfirmDiscardAsync), Path.GetFileName(path));
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e) => await SaveAsync(forceDialog: false);
@@ -755,9 +826,12 @@ public sealed partial class MessagesPage : Page
             path = file.Path;
         }
 
-        if (!ProjectService.Instance.SaveTo(path))
+        var saved = ProjectService.Instance.SaveTo(path);
+        if (saved != SaveResult.Saved)
         {
-            ShowResult(InfoBarSeverity.Error, Loc.Get("SaveFailed"), null);
+            ShowResult(InfoBarSeverity.Error, saved == SaveResult.Newer
+                ? Loc.GetFormat("SaveNewer", Path.GetFileName(path))
+                : Loc.Get("SaveFailed"), null);
             return false;
         }
         UpdateDesignName();
@@ -772,12 +846,11 @@ public sealed partial class MessagesPage : Page
         ProjectService.Instance.New(example);
     }
 
-    /// <summary>Asks before replacing a design that was saved to a file and has changed since.</summary>
-    private async Task<bool> ConfirmDiscardAsync()
+    /// <summary>Asks before replacing a design that would be lost.</summary>
+    public async Task<bool> ConfirmDiscardAsync()
     {
         var service = ProjectService.Instance;
-        bool hasContent = service.Current.Messages.Any(m => m.HasContent);
-        if (!hasContent || (service.FilePath is not null && !service.IsDirty)) return true;
+        if (!service.NeedsConfirmation) return true;
 
         var dialog = new ContentDialog
         {
@@ -789,7 +862,8 @@ public sealed partial class MessagesPage : Page
             CloseButtonText = Loc.Get("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
-        var answer = await Dialogs.ShowAsync(dialog);
+        // Queued: a double-clicked file can arrive while another dialog is open (the notice about damaged data).
+        var answer = await Dialogs.ShowQueuedAsync(dialog);
         return answer switch
         {
             ContentDialogResult.Primary => await SaveAsync(forceDialog: false),
@@ -806,12 +880,13 @@ public sealed partial class MessagesPage : Page
         var target = service.Selected;
         DeviceText.Text = target is null ? Loc.Get("NoBadge")
             : target.Problem is not null ? Loc.Get("DeviceNeedsDriver")
+            : !target.Seen ? Loc.GetFormat("DeviceBluetoothUnseen", target.Name)
             : target.Link == BadgeLink.Bluetooth ? Loc.GetFormat("DeviceBluetooth", target.Name)
             : Loc.GetFormat("DeviceUsb", target.Name);
-        DeviceDot.Fill = Ui.Brush(target is null || target.Problem is not null
+        DeviceDot.Fill = Ui.Brush(target is null || target.Problem is not null || !target.Seen
             ? "SystemFillColorCautionBrush"
             : target.Link == BadgeLink.Bluetooth ? "AccentFillColorDefaultBrush" : "SystemFillColorSuccessBrush");
-        SendButton.IsEnabled = !_sending;
+        SendButton.IsEnabled = !_sending && !service.IsBusy;
         UpdateCapacity();
         UpdateEffectHint();
 
@@ -892,6 +967,12 @@ public sealed partial class MessagesPage : Page
     private async void Send_Click(object sender, RoutedEventArgs e)
     {
         if (_sending) return;
+        if (BadgeConnectionService.Instance.IsBusy)
+        {
+            // An agent's send, or a driver change: the shortcut and the Sync button get here with Send disabled.
+            ShowResult(InfoBarSeverity.Informational, BadgeConnectionService.Instance.BusyText, null, autoClose: true);
+            return;
+        }
         var composed = BadgeComposer.Compose(Project);
         if (composed.MessageCount == 0)
         {
@@ -914,12 +995,10 @@ public sealed partial class MessagesPage : Page
         _sending = true;
         SendButton.IsEnabled = false;
         ResultBar.IsOpen = false;
-        SendProgress.Value = 0;
-        SendProgress.Visibility = Visibility.Visible;
         try
         {
-            var progress = new Progress<double>(p => SendProgress.Value = p);
-            await BadgeConnectionService.Instance.SendAsync(composed.Slots, Project.Brightness, progress);
+            await Sending.RunAsync(target.Duration(composed.Slots), (progress, cancel) =>
+                BadgeConnectionService.Instance.SendAsync(composed.Slots, Project.Brightness, progress, cancel));
 
             // The badge starts playing the moment the last packet lands: so does the preview.
             _paused = false;
@@ -933,12 +1012,12 @@ public sealed partial class MessagesPage : Page
         }
         catch (OperationCanceledException)
         {
+            ShowResult(InfoBarSeverity.Informational, Loc.Get("SendCancelled"), null, autoClose: true);
         }
         finally
         {
             _sending = false;
-            SendButton.IsEnabled = true;
-            SendProgress.Visibility = Visibility.Collapsed;
+            SendButton.IsEnabled = !BadgeConnectionService.Instance.IsBusy;
         }
     }
 

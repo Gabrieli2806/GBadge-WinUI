@@ -24,31 +24,25 @@ public enum SerialProtocolChoice
 /// Sends to a PL2303 badge in whichever protocol it speaks. The two families
 /// look identical from the outside; the Mini LED one answers the 0x00 wake-up
 /// byte with an echo at 38400 baud, which is how <see cref="SerialProtocolChoice.Auto"/>
-/// tells them apart. What was found is remembered per device for capacity checks.
+/// recognises it. A B1248 badge never answers, and neither does a badge that hears nothing, so without an echo
+/// nothing is sent: the user says which one it is.
 /// </summary>
 public static class Pl2303Badge
 {
-    private static readonly Dictionary<string, BadgeFormat> Detected = [];
+    /// <summary>The format a send uses: the user's choice, else Mini LED, the only one that can be detected.</summary>
+    public static BadgeFormat FormatFor(SerialProtocolChoice choice) =>
+        choice == SerialProtocolChoice.B1248 ? BadgeFormat.B1248 : BadgeFormat.MiniLed;
 
-    /// <summary>The format a device is expected to speak: the user's choice, else what was detected, else Mini LED (the tested one).</summary>
-    public static BadgeFormat FormatFor(string deviceId, SerialProtocolChoice choice)
-    {
-        if (choice == SerialProtocolChoice.MiniLed) return BadgeFormat.MiniLed;
-        if (choice == SerialProtocolChoice.B1248) return BadgeFormat.B1248;
-        lock (Detected) return Detected.GetValueOrDefault(deviceId, BadgeFormat.MiniLed);
-    }
+    /// <summary>How long a send takes; null for B1248, whose pace nobody has measured.</summary>
+    public static TimeSpan? Duration(SerialProtocolChoice choice, IReadOnlyList<SlotPayload> slots) =>
+        FormatFor(choice) == BadgeFormat.MiniLed ? MiniLedProtocol.Duration(slots) : null;
 
-    public static BadgeFormat Send(string deviceId, ISerialLine line, SerialProtocolChoice choice,
+    /// <exception cref="BadgeNoAnswerException">Automatic, and the badge did not answer; nothing was sent.</exception>
+    public static BadgeFormat Send(ISerialLine line, SerialProtocolChoice choice,
         IReadOnlyList<SlotPayload> slots, IProgress<double>? progress, CancellationToken cancel)
     {
-        var format = choice switch
-        {
-            SerialProtocolChoice.MiniLed => BadgeFormat.MiniLed,
-            SerialProtocolChoice.B1248 => BadgeFormat.B1248,
-            _ => Detect(line),
-        };
-        lock (Detected) Detected[deviceId] = format;
-
+        if (choice == SerialProtocolChoice.Auto && !IsMiniLed(line)) throw new BadgeNoAnswerException();
+        var format = FormatFor(choice);
         if (format == BadgeFormat.MiniLed)
         {
             line.SetBaudRate(MiniLedProtocol.BaudRate);
@@ -66,12 +60,11 @@ public static class Pl2303Badge
     /// Sends the Mini LED wake-up byte at 38400 and listens. It is harmless to
     /// a B1248 badge: a single zero at the wrong rate, before its "Hello".
     /// </summary>
-    public static BadgeFormat Detect(ISerialLine line)
+    public static bool IsMiniLed(ISerialLine line)
     {
         line.SetBaudRate(MiniLedProtocol.BaudRate);
         line.Read(30);      // drop anything left over
         line.Write([0x00]);
-        var reply = line.Read(400);
-        return reply.Contains((byte)0x00) ? BadgeFormat.MiniLed : BadgeFormat.B1248;
+        return line.Read(400).Contains((byte)0x00);
     }
 }

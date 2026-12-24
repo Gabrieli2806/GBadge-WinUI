@@ -45,19 +45,36 @@ if (-not $admin) { Write-Log 'ERROR: run this as administrator.'; exit 2 }
 $devices = @(Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'USB\VID_067B&PID_2303\*' })
 if ($devices.Count -eq 0) { Write-Log 'ERROR: no PL2303 badge is plugged in.'; exit 3 }
 
+$PnpUtil = Join-Path $env:SystemRoot 'System32\pnputil.exe'
+
+function Invoke-PnpUtil([string[]]$arguments) {
+    # $ErrorActionPreference does not cover programs: only the exit code says that a step failed.
+    & $PnpUtil @arguments | Out-Null
+    $code = $LASTEXITCODE
+    if ($code -eq 0) { return $true }
+    if ($code -eq 3010) { Write-Log "pnputil $($arguments[0]): done, Windows asks for a restart"; return $true }
+    Write-Log "ERROR: pnputil $($arguments[0]) failed (exit code $code)"
+    return $false
+}
+
 function Reset-Device([string]$id) {
     # A clean slate: Windows sets the device up again with the best matching driver.
-    & pnputil.exe /remove-device "$id" | Out-Null
-    & pnputil.exe /scan-devices | Out-Null
+    if (-not (Invoke-PnpUtil '/remove-device', $id)) { return $false }
+    return (Invoke-PnpUtil '/scan-devices')
+}
+
+function Restore-DefaultDriver([string[]]$ids) {
+    $code = 0
+    foreach ($id in $ids) {
+        Write-Log "Restoring Windows' default driver for $id"
+        if (-not (Reset-Device $id)) { $code = 1 }
+    }
+    if ($code -eq 0) { Write-Log 'OK' }
+    return $code
 }
 
 if ($Driver -eq 'Prolific') {
-    foreach ($d in $devices) {
-        Write-Log "Restoring Windows' default driver for $($d.InstanceId)"
-        Reset-Device $d.InstanceId
-    }
-    Write-Log 'OK'
-    exit 0
+    exit (Restore-DefaultDriver $devices.InstanceId)
 }
 
 Add-Type -TypeDefinition @'
@@ -146,7 +163,7 @@ public static class GBadgeDriverSwitch
 }
 '@
 
-$failed = $false
+$exitCode = 0
 foreach ($d in $devices) {
     $service = (Get-PnpDeviceProperty -InstanceId $d.InstanceId -KeyName DEVPKEY_Device_Service -ErrorAction SilentlyContinue).Data
     if ($service -eq 'WinUSB') { Write-Log "$($d.InstanceId) already uses WinUSB"; continue }
@@ -157,11 +174,11 @@ foreach ($d in $devices) {
     if (-not $result.StartsWith('OK')) {
         # Never leave a half-changed device behind.
         Write-Log 'Rolling back to the default driver'
-        Reset-Device $d.InstanceId
-        $failed = $true
+        if (Reset-Device $d.InstanceId) { $exitCode = [Math]::Max($exitCode, 1) }
+        else { $exitCode = 4 }      # the rollback failed too
     }
 }
 
-if ($failed) { exit 1 }
+if ($exitCode) { exit $exitCode }
 Write-Log 'OK'
 exit 0

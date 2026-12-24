@@ -133,7 +133,12 @@ public static class BadgeComposer
     };
 
     /// <summary>The resource key of the "too long" message for a format.</summary>
-    public static string TooLargeKey(BadgeFormat format) => format == BadgeFormat.Wang ? "ErrorTooLarge" : "ErrorTooLargeSerial";
+    public static string TooLargeKey(BadgeFormat format) => format switch
+    {
+        BadgeFormat.MiniLed => "ErrorTooLargeMiniLed",
+        BadgeFormat.B1248 => "ErrorTooLargeSerial",
+        _ => "ErrorTooLarge",
+    };
 
     /// <summary>Every LED on, for checking the badge and its dead pixels.</summary>
     public static IReadOnlyList<SlotPayload> TestPattern()

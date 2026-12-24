@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- Does not reference GBadge.Windows: a packaged WinUI app cannot be
          loaded by a test host. The pure-logic sources are compiled in
-         instead (protocol, bitmap, font, renderer, preview). -->
+         instead (protocol, bitmap, font, renderer, preview, design file).
+         Plain net11.0, so that G2806.Common comes as its build without WinUI. -->
     <PropertyGroup>
-        <TargetFramework>net11.0-windows</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
@@ -13,6 +14,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="G2806.Common" Version="0.14.0" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
         <PackageReference Include="xunit" Version="2.9.3" />
         <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
@@ -33,11 +35,21 @@
         <Compile Include="..\..\GBadge.Windows\Services\Rendering\MessageRenderer.cs" Link="Linked\MessageRenderer.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Rendering\ImageImporter.cs" Link="Linked\ImageImporter.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Preview\BadgeAnimation.cs" Link="Linked\BadgeAnimation.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\IBadgeTarget.cs" Link="Linked\IBadgeTarget.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\BadgeSender.cs" Link="Linked\BadgeSender.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\BluetoothBadgeList.cs" Link="Linked\BluetoothBadgeList.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\BadgeAgentErrors.cs" Link="Linked\BadgeAgentErrors.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Preview\PreviewClock.cs" Link="Linked\PreviewClock.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\DesignDocument.cs" Link="Linked\DesignDocument.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\DrawingHistory.cs" Link="Linked\DrawingHistory.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\ClearedMessage.cs" Link="Linked\ClearedMessage.cs" />
     </ItemGroup>
 
     <ItemGroup>
         <!-- A real settings.json of the app: it must keep loading through G2806.Common's JsonSettingsStore,
              which reads it with default options plus WriteIndented, as these tests do. -->
         <None Include="Fixtures\settings.json" CopyToOutputDirectory="PreserveNewest" />
+        <!-- Only its functions are read, never run as a script: see DriverScriptTests. -->
+        <None Include="..\..\GBadge.Windows\Tools\pl2303-driver.ps1" Link="Fixtures\pl2303-driver.ps1" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 </Project>

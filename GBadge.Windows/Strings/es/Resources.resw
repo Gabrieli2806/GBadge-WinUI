@@ -145,7 +145,7 @@
   <data name="PreviewSection.Text" xml:space="preserve"><value>VISTA PREVIA</value></data>
   <data name="ProblemPl2303Driver" xml:space="preserve"><value>Windows instaló el driver actual de Prolific, que rechaza a propósito el chip PL2303HXA antiguo de este gafete, así que no se puede enviar nada. Cambia el gafete a WinUSB, el driver propio de Windows: no se descarga nada y GBadge controla el chip directamente. También puedes instalar un driver de Prolific anterior (3.3.x).</value></data>
   <data name="ProtocolAuto.Content" xml:space="preserve"><value>Automático</value></data>
-  <data name="ProtocolDesc.Text" xml:space="preserve"><value>Estos gafetes vienen en dos familias que se ven iguales. Automático le pregunta al gafete cuál es.</value></data>
+  <data name="ProtocolDesc.Text" xml:space="preserve"><value>Estos gafetes vienen en dos familias que se ven iguales. Automático reconoce los que responden; para los demás, elígelo aquí.</value></data>
   <data name="ProtocolTitle.Text" xml:space="preserve"><value>Protocolo</value></data>
   <data name="RefreshText.Text" xml:space="preserve"><value>Buscar otra vez</value></data>
   <data name="ResultTroubleshoot.Content" xml:space="preserve"><value>Ayuda con el gafete</value></data>
@@ -218,4 +218,28 @@
   <data name="ExamplePartyLine2" xml:space="preserve"><value>:note: ¡A bailar! :note:</value></data>
   <data name="PixelEditorName" xml:space="preserve"><value>Editor de píxeles</value></data>
   <data name="SlotTitleLabel.Text" xml:space="preserve"><value>Mensaje 1</value></data>
+  <data name="BadgeNotSeen" xml:space="preserve"><value>Recordado; no se ha visto desde que se abrió GBadge</value></data>
+  <data name="DeviceBluetoothUnseen" xml:space="preserve"><value>Bluetooth · {0} (sin ver aún)</value></data>
+  <data name="DriverRestoreFailed" xml:space="preserve"><value>Windows no pudo terminar el cambio de driver. Desconecta el gafete, vuelve a conectarlo y mira esta página otra vez antes de reintentarlo.</value></data>
+  <data name="ErrorDriverSwitching" xml:space="preserve"><value>Se está cambiando el driver del gafete. Inténtalo de nuevo cuando termine.</value></data>
+  <data name="ErrorTooLargeMiniLed" xml:space="preserve"><value>Los mensajes son demasiado largos para este gafete: guarda unas 770 columnas de contenido distinto en total (lo que se repite cuenta una vez) y 1512 columnas por mensaje. Acorta o quita alguno.</value></data>
+  <data name="AutosaveName" xml:space="preserve"><value>El diseño que estabas editando</value></data>
+  <data name="ClearedUndo.Content" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="ClosingSendBody" xml:space="preserve"><value>GBadge se cerrará en cuanto el gafete lo tenga todo. Si lo cierras ya, el envío quedará a medias.</value></data>
+  <data name="ClosingSendNow" xml:space="preserve"><value>Cerrar ya</value></data>
+  <data name="ClosingSendTitle" xml:space="preserve"><value>Terminando el envío al gafete</value></data>
+  <data name="DesignNewer" xml:space="preserve"><value>Este es un diseño de ejemplo. El último sigue como estaba: actualiza GBadge para abrirlo. Lo que hagas aquí solo se conserva si lo guardas en un archivo.</value></data>
+  <data name="DesignNewerTitle" xml:space="preserve"><value>Tu último diseño se hizo con una versión más nueva de GBadge</value></data>
+  <data name="ErrorNoAnswer" xml:space="preserve"><value>El gafete no respondió, así que no se envió nada. Desconéctalo, vuelve a conectarlo e inténtalo de nuevo. Si sigue sin responder, elige su protocolo en la página Gafete en vez de Automático.</value></data>
+  <data name="OpenNewer" xml:space="preserve"><value>{0} se hizo con una versión más nueva de GBadge. Actualiza GBadge para abrirlo.</value></data>
+  <data name="SaveNewer" xml:space="preserve"><value>{0} se hizo con una versión más nueva de GBadge, así que no se reemplazó. Usa Guardar como con otro nombre.</value></data>
+  <data name="SendCancelled" xml:space="preserve"><value>Envío cancelado. El gafete sigue mostrando lo que tenía.</value></data>
+  <data name="Sending" xml:space="preserve"><value>Enviando…</value></data>
+  <data name="SendingAbout" xml:space="preserve"><value>Enviando… Tarda unos {0} s.</value></data>
+  <data name="SlotCleared" xml:space="preserve"><value>Se vació el mensaje {0}.</value></data>
+  <data name="RescuedBody" xml:space="preserve"><value>GBadge se cerró el {0} sin poder guardar este diseño en su sitio. ¿Quieres abrirlo?</value></data>
+  <data name="RescuedDelete" xml:space="preserve"><value>Borrarlo</value></data>
+  <data name="RescuedLater" xml:space="preserve"><value>Ahora no</value></data>
+  <data name="RescuedOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="RescuedTitle" xml:space="preserve"><value>Hay un diseño sin guardar</value></data>
 </root>

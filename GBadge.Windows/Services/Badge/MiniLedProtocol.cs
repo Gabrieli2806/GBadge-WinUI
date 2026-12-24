@@ -191,13 +191,23 @@ public static class MiniLedProtocol
         return [.. packet];
     }
 
-    /// <summary>Plays the packets through <paramref name="write"/> with the badge's pacing.</summary>
+    /// <summary>How long <see cref="Run"/> takes: its pauses, and the bytes at the badge's speed (ten bits each).</summary>
+    public static TimeSpan Duration(IReadOnlyList<SlotPayload> slots)
+    {
+        var packets = Packets(slots);
+        return TimeSpan.FromMilliseconds((packets.Count - 1) * PacketDelayMs + packets.Sum(p => p.Length) * 10_000.0 / BaudRate);
+    }
+
+    /// <summary>
+    /// Plays the packets through <paramref name="write"/> with the badge's pacing. <paramref name="cancel"/> only
+    /// counts before the first one: the packet that shows the messages goes last.
+    /// </summary>
     public static void Run(IReadOnlyList<SlotPayload> slots, Action<byte[]> write, IProgress<double>? progress, CancellationToken cancel)
     {
         var packets = Packets(slots);
+        cancel.ThrowIfCancellationRequested();
         for (int i = 0; i < packets.Count; i++)
         {
-            cancel.ThrowIfCancellationRequested();
             write(packets[i]);
             progress?.Report((i + 1) / (double)packets.Count);
             if (i < packets.Count - 1) Thread.Sleep(PacketDelayMs);

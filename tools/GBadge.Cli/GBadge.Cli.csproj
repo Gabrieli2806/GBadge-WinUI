@@ -25,6 +25,7 @@
         <Compile Include="..\..\GBadge.Windows\Services\Badge\Pl2303WinUsb.cs" Link="Linked\Pl2303WinUsb.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Badge\MiniLedProtocol.cs" Link="Linked\MiniLedProtocol.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Badge\Pl2303Badge.cs" Link="Linked\Pl2303Badge.cs" />
+        <Compile Include="..\..\GBadge.Windows\Services\Badge\IBadgeTarget.cs" Link="Linked\IBadgeTarget.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Rendering\PixelFont.cs" Link="Linked\PixelFont.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Rendering\BadgeIcons.cs" Link="Linked\BadgeIcons.cs" />
         <Compile Include="..\..\GBadge.Windows\Services\Rendering\MessageRenderer.cs" Link="Linked\MessageRenderer.cs" />

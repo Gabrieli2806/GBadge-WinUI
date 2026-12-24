@@ -128,14 +128,14 @@ public static class SerialBadgeProtocol
     /// of a row whenever 256 pixel bytes have gone out. The badge drops data
     /// without them.
     /// </summary>
-    /// <summary>Plays <see cref="Script"/> through <paramref name="write"/>, pausing as it says.</summary>
+    /// <summary>Plays <see cref="Script"/> through <paramref name="write"/>, pausing as it says. <paramref name="cancel"/> only counts before the first write.</summary>
     public static void Run(IReadOnlyList<SlotPayload> slots, Action<byte[]> write, IProgress<double>? progress, CancellationToken cancel)
     {
         var script = Script(slots).ToList();
         int total = script.Sum(s => s.Bytes.Length), done = 0;
+        cancel.ThrowIfCancellationRequested();
         foreach (var (bytes, pause) in script)
         {
-            cancel.ThrowIfCancellationRequested();
             write(bytes);
             done += bytes.Length;
             progress?.Report(done / (double)total);

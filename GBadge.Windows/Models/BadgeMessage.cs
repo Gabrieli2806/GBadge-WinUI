@@ -72,12 +72,18 @@ public sealed class BadgeMessage
         : !BadgeBitmap.FromBase64(Drawing).IsBlank;
 }
 
+/// <summary>The design is fine, but only a later version of the app can read it.</summary>
+public sealed class NewerDesignException(int version) : Exception($"The design has version {version}.");
+
 /// <summary>A whole badge: what a .gbadge file holds and what one send writes.</summary>
 public sealed class BadgeProject
 {
     public const int SlotCount = 8;
 
-    public int Version { get; set; } = 1;
+    /// <summary>The newest <see cref="Version"/> this app reads.</summary>
+    public const int CurrentVersion = 1;
+
+    public int Version { get; set; } = CurrentVersion;
 
     /// <summary>25, 50, 75 or 100: the only levels the firmware has.</summary>
     public int Brightness { get; set; } = 100;
@@ -98,8 +104,19 @@ public sealed class BadgeProject
     public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this, JsonOptions);
 
     /// <summary>Reads a .gbadge file's text; the result is normalized (eight slots). Throws on bad JSON.</summary>
+    /// <exception cref="NewerDesignException">A later version of the app wrote it.</exception>
     public static BadgeProject? FromJson(string json)
     {
+        // Looked up first: what a newer version added may not fit the types below, and would pass for damage.
+        using (var document = System.Text.Json.JsonDocument.Parse(json))
+        {
+            if (document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
+                && document.RootElement.TryGetProperty(nameof(Version), out var version)
+                && version.ValueKind == System.Text.Json.JsonValueKind.Number
+                && version.TryGetInt32(out int number) && number > CurrentVersion)
+                throw new NewerDesignException(number);
+        }
+
         var project = System.Text.Json.JsonSerializer.Deserialize<BadgeProject>(json, JsonOptions);
         project?.Normalize();
         return project;

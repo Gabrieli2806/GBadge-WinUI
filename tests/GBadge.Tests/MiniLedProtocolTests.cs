@@ -102,17 +102,46 @@ public class MiniLedProtocolTests
     }
 
     [Fact]
-    public void Auto_detects_the_echoing_badge()
+    public void Automatic_sends_to_the_badge_that_answers()
     {
-        Assert.Equal(BadgeFormat.MiniLed, Pl2303Badge.Detect(new FakeLine(echo: true)));
-        Assert.Equal(BadgeFormat.B1248, Pl2303Badge.Detect(new FakeLine(echo: false)));
+        var used = Pl2303Badge.Send(new FakeLine(echo: true), SerialProtocolChoice.Auto, [Slot(new BadgeBitmap(8))], null, CancellationToken.None);
+        Assert.Equal(BadgeFormat.MiniLed, used);
+    }
 
+    [Fact]
+    public void Automatic_sends_nothing_to_a_badge_that_does_not_answer()
+    {
         var quiet = new FakeLine(echo: false);
-        var used = Pl2303Badge.Send("test-device", quiet, SerialProtocolChoice.Auto,
-            [Slot(new BadgeBitmap(8))], null, CancellationToken.None);
-        Assert.Equal(BadgeFormat.B1248, used);
-        Assert.Equal(SerialBadgeProtocol.BaudRate, quiet.Baud);
-        Assert.Equal(BadgeFormat.B1248, Pl2303Badge.FormatFor("test-device", SerialProtocolChoice.Auto));
-        Assert.Equal(BadgeFormat.MiniLed, Pl2303Badge.FormatFor("test-device", SerialProtocolChoice.MiniLed));
+        Assert.Throws<BadgeNoAnswerException>(() =>
+            Pl2303Badge.Send(quiet, SerialProtocolChoice.Auto, [Slot(new BadgeBitmap(8))], null, CancellationToken.None));
+        Assert.Equal([0x00], quiet.Sent);     // the question, nothing else
+    }
+
+    [Theory]
+    [InlineData(SerialProtocolChoice.B1248, BadgeFormat.B1248, SerialBadgeProtocol.BaudRate)]
+    [InlineData(SerialProtocolChoice.MiniLed, BadgeFormat.MiniLed, MiniLedProtocol.BaudRate)]
+    public void A_chosen_protocol_is_used_without_asking(SerialProtocolChoice choice, BadgeFormat format, int baud)
+    {
+        var quiet = new FakeLine(echo: false);
+        Assert.Equal(format, Pl2303Badge.Send(quiet, choice, [Slot(new BadgeBitmap(8))], null, CancellationToken.None));
+        Assert.Equal(baud, quiet.Baud);
+        Assert.True(quiet.Sent.Count > 50);       // the messages went out
+    }
+
+    [Fact]
+    public void The_time_it_announces_is_the_time_it_takes()
+    {
+        IReadOnlyList<SlotPayload> slots = [Slot(new BadgeBitmap(8))];
+        var announced = Pl2303Badge.Duration(SerialProtocolChoice.Auto, slots)!.Value;
+
+        // The pauses are the fixed part; the bytes at 38400 baud are the rest (a line that is not there takes none).
+        var pauses = TimeSpan.FromMilliseconds((MiniLedProtocol.Packets(slots).Count - 1) * MiniLedProtocol.PacketDelayMs);
+        Assert.InRange(announced - pauses, TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(200));
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        MiniLedProtocol.Run(slots, _ => { }, null, CancellationToken.None);
+        Assert.InRange(watch.Elapsed, pauses - TimeSpan.FromMilliseconds(50), pauses + TimeSpan.FromSeconds(1));
+
+        Assert.Null(Pl2303Badge.Duration(SerialProtocolChoice.B1248, slots));
     }
 }

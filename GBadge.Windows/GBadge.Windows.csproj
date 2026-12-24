@@ -47,9 +47,9 @@
     <ItemGroup>
         <!-- Kept lean on purpose: the badge protocol, the pixel font and the
              LED preview all live in the app. -->
-        <PackageReference Include="G2806.Common" Version="0.12.0" />
+        <PackageReference Include="G2806.Common" Version="0.14.0" />
         <!-- The AI agent server (off until the user turns it on), port 47881. -->
-        <PackageReference Include="G2806.Common.Mcp" Version="0.12.0" />
+        <PackageReference Include="G2806.Common.Mcp" Version="0.14.0" />
         <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
         <!-- USB badges are plain HID devices; same library and version as InputMapper. -->
         <PackageReference Include="HidSharp" Version="2.6.4" />

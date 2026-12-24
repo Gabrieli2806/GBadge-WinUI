@@ -1,143 +1,135 @@
+using G2806.Common.Storage;
+
 namespace GBadge.Windows.Services;
 
 /// <summary>
-/// The design being edited. Every change is kept in
-/// %LOCALAPPDATA%\GBadge\current.gbadge (written a moment after the last edit),
+/// The app's <see cref="DesignDocument"/>. Every change is kept in
+/// %LOCALAPPDATA%\GBadge\current.gbadge (written a moment after the last edit, with a copy next to it),
 /// so closing the app never loses work; Save writes a .gbadge file the user chose.
 /// </summary>
 public sealed class ProjectService
 {
-    // Static fields are set in the order they are written, and Instance runs the constructor: every static
-    // field the constructor (or what it calls) reads must be declared above Instance. The JSON options live in
-    // BadgeProject for that reason; declared below Instance here, they were null and no autosave ever loaded.
-    private static readonly object FileGate = new();
-
     public static ProjectService Instance { get; } = new();
 
-    private readonly string _autosavePath;
+    private readonly DesignDocument _document;
     private Timer? _autosave;
+    private string? _openRequest;
+    private bool _newerShown;
+    private bool _rescuedTaken;
 
     private ProjectService()
     {
-        _autosavePath = Path.Combine(AppInfo.DataFolder, "current.gbadge");
-        Current = TryRead(_autosavePath) ?? BadgeProject.CreateDefault(Loc.Get("ExampleHelloText"));
-        FilePath = SettingsService.Instance.Settings.LastFilePath;
+        _document = new DesignDocument(
+            new GuardedFile(Path.Combine(AppInfo.DataFolder, "current.gbadge"), Loc.Get("AutosaveName")),
+            SettingsService.Instance.Settings.LastFilePath,
+            () => BadgeProject.CreateDefault(Loc.Get("ExampleHelloText")),
+            AppLog.Write,
+            path =>
+            {
+                SettingsService.Instance.Settings.LastFilePath = path;
+                SettingsService.Instance.Save();
+            });
     }
 
-    public BadgeProject Current { get; private set; }
+    public BadgeProject Current => _document.Current;
 
-    /// <summary>The file the design was opened from or saved to; null for a new one.</summary>
-    public string? FilePath { get; private set; }
+    /// <inheritdoc cref="DesignDocument.FilePath"/>
+    public string? FilePath => _document.FilePath;
 
-    /// <summary>Changed since it was last opened or saved to its file.</summary>
-    public bool IsDirty { get; private set; }
+    /// <inheritdoc cref="DesignDocument.IsDirty"/>
+    public bool IsDirty => _document.IsDirty;
+
+    /// <inheritdoc cref="DesignDocument.NeedsConfirmation"/>
+    public bool NeedsConfirmation => _document.NeedsConfirmation;
 
     /// <summary>Raised when a different design is loaded (New, Open), not on every edit.</summary>
-    public event Action? ProjectReplaced;
+    public event Action? ProjectReplaced
+    {
+        add => _document.Replaced += value;
+        remove => _document.Replaced -= value;
+    }
+
+    /// <summary>A file waits to be opened: see <see cref="TakeOpenRequest"/>.</summary>
+    public event Action? OpenRequested;
 
     public string DisplayName => FilePath is null ? Loc.Get("UntitledDesign") : Path.GetFileNameWithoutExtension(FilePath);
 
     /// <summary>Call after any edit to <see cref="Current"/>.</summary>
     public void MarkChanged()
     {
-        IsDirty = true;
+        _document.MarkChanged();
         _autosave?.Dispose();
         // The design is serialised on the UI thread, where it is edited; only the file write leaves it.
         _autosave = new Timer(_ => UiThread.Post(() =>
         {
-            var json = Serialize(Current);
-            _ = Task.Run(() => WriteText(_autosavePath, json));
+            var write = _document.PrepareAutosave();
+            _ = Task.Run(write);
         }), null, 600, Timeout.Infinite);
     }
 
     /// <summary>Starts a new, unsaved design: the default one or the given example.</summary>
-    public void New(BadgeProject? project = null)
+    public void New(BadgeProject? project = null) =>
+        _document.Replace(project ?? BadgeProject.CreateDefault(Loc.Get("ExampleHelloText")), null);
+
+    /// <summary>Opens a file without asking; the caller already did.</summary>
+    public OpenResult Open(string path) => _document.Open(path);
+
+    /// <inheritdoc cref="DesignDocument.OpenAsync"/>
+    public Task<OpenResult> OpenAsync(string path, Func<Task<bool>> confirm) => _document.OpenAsync(path, confirm);
+
+    /// <summary>
+    /// Windows asked for a file (a double click). The Messages page opens it, now or as soon as it is on
+    /// screen, because only a page can ask about the design that would be replaced.
+    /// </summary>
+    public void RequestOpen(string path)
     {
-        Replace(project ?? BadgeProject.CreateDefault(Loc.Get("ExampleHelloText")), null);
+        _openRequest = path;
+        OpenRequested?.Invoke();
     }
 
-    public bool Open(string path)
+    /// <summary>The file that waits to be opened, once; null when there is none.</summary>
+    public string? TakeOpenRequest()
     {
-        var project = TryRead(path);
-        if (project is null) return false;
-        Replace(project, path);
+        var path = _openRequest;
+        _openRequest = null;
+        return path;
+    }
+
+    /// <summary>
+    /// True once, when a later version of the app wrote the design of the last run. The library's StorageNotice
+    /// tells about a damaged one.
+    /// </summary>
+    public bool TakeNewerNotice()
+    {
+        if (!_document.AutosaveIsNewer || _newerShown) return false;
+        _newerShown = true;
         return true;
     }
 
-    public bool SaveTo(string path)
+    /// <summary>The <see cref="DesignDocument.Rescued"/> designs to offer, once per run.</summary>
+    public string[] TakeRescued()
     {
-        try
-        {
-            Write(path, Current);
-            FilePath = path;
-            IsDirty = false;
-            SettingsService.Instance.Settings.LastFilePath = path;
-            SettingsService.Instance.Save();
-            return true;
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Save failed: {ex.Message}");
-            return false;
-        }
+        if (_rescuedTaken) return [];
+        _rescuedTaken = true;
+        return _document.Rescued;
     }
+
+    /// <inheritdoc cref="DesignDocument.OpenRescued"/>
+    public OpenResult OpenRescued(string path) => _document.OpenRescued(path);
+
+    public void DeleteRescued(string path) => _document.DeleteRescued(path);
+
+    /// <inheritdoc cref="DesignDocument.AskBeforeClosing"/>
+    public bool AskBeforeClosing => _document.AskBeforeClosing;
+
+    /// <inheritdoc cref="DesignDocument.Discard"/>
+    public void Discard() => _document.Discard();
+
+    public SaveResult SaveTo(string path) => _document.SaveTo(path);
 
     public void Flush()
     {
         _autosave?.Dispose();
-        WriteAutosave();
-    }
-
-    private void Replace(BadgeProject project, string? path)
-    {
-        Current = project;
-        FilePath = path;
-        IsDirty = false;
-        SettingsService.Instance.Settings.LastFilePath = path;
-        SettingsService.Instance.Save();
-        WriteAutosave();
-        ProjectReplaced?.Invoke();
-    }
-
-    private void WriteAutosave() => WriteText(_autosavePath, Serialize(Current));
-
-    private static string Serialize(BadgeProject project) => project.ToJson();
-
-    private static void WriteText(string path, string json)
-    {
-        lock (FileGate)
-        {
-            try
-            {
-                var temp = path + ".tmp";
-                File.WriteAllText(temp, json);
-                File.Move(temp, path, overwrite: true);
-            }
-            catch (Exception ex)
-            {
-                AppLog.Write($"Write failed for {path}: {ex.Message}");
-            }
-        }
-    }
-
-    private static void Write(string path, BadgeProject project)
-    {
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, Serialize(project));
-        File.Move(temp, path, overwrite: true);
-    }
-
-    private static BadgeProject? TryRead(string path)
-    {
-        try
-        {
-            if (!File.Exists(path)) return null;
-            return BadgeProject.FromJson(File.ReadAllText(path));
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write($"Could not read {path}: {ex.Message}");
-            return null;
-        }
+        _document.Flush();
     }
 }

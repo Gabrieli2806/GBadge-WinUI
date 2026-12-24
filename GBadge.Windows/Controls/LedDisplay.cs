@@ -18,13 +18,12 @@ public sealed partial class LedDisplay : Grid
 
     private readonly Image _image = new() { Stretch = Stretch.Uniform };
     private readonly ushort[] _frame = new ushort[BadgeAnimation.ScreenWidth];
-    private readonly Stopwatch _clock = new();
+    private readonly PreviewClock _clock = new(static () => Stopwatch.GetElapsedTime(0).TotalMilliseconds);
     private LedPainter _painter;
     private WriteableBitmap _bitmap;
     private DispatcherQueueTimer? _timer;
     private BadgeAnimation? _single;
     private BadgePlaylist? _playlist;
-    private double _offsetMs;
 
     public LedDisplay()
     {
@@ -41,7 +40,7 @@ public sealed partial class LedDisplay : Grid
     /// <summary>The message index the playlist is on, for highlighting it in the list.</summary>
     public event Action<int>? PlaylistPositionChanged;
 
-    public bool IsPlaying { get; private set; }
+    public bool IsPlaying => _clock.IsRunning;
 
     public void SetColor(Color color)
     {
@@ -68,17 +67,14 @@ public sealed partial class LedDisplay : Grid
     public void Pause()
     {
         if (!IsPlaying) return;
-        _offsetMs += _clock.Elapsed.TotalMilliseconds;
-        _clock.Reset();
-        IsPlaying = false;
+        _clock.Pause();
         _timer?.Stop();
     }
 
     public void Resume()
     {
         if (IsPlaying || (_single is null && _playlist is null)) return;
-        IsPlaying = true;
-        _clock.Restart();
+        _clock.Start(restart: false);
         EnsureTimer().Start();
     }
 
@@ -95,9 +91,7 @@ public sealed partial class LedDisplay : Grid
 
     private void Start(bool restart)
     {
-        if (restart) _offsetMs = 0;
-        IsPlaying = true;
-        _clock.Restart();
+        _clock.Start(restart);
         Tick();
         if (IsLoaded) EnsureTimer().Start();
     }
@@ -115,7 +109,7 @@ public sealed partial class LedDisplay : Grid
 
     private void Tick()
     {
-        double t = _offsetMs + _clock.Elapsed.TotalMilliseconds;
+        double t = _clock.ElapsedMs;
         if (_single is not null)
         {
             _single.Frame(t, _frame);

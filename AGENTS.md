@@ -21,7 +21,7 @@ blank, help), **Settings** (theme, backdrop, preview LED colour, About).
 
 ## Status
 
-- Builds clean (Debug and Release MSIX); 60 unit tests pass.
+- Builds clean (Debug and Release MSIX); 88 unit tests pass.
 - **Tested on hardware (owner's badge):** a PL2303HXA badge (067B:2303,
   44 × 11, "Mini LED" protocol) on WinUSB. Confirmed by the owner: pixel-tile
   text with accents and icons, two messages, scroll and hold, automatic
@@ -83,11 +83,12 @@ GBadge.Windows/
                        SerialBadgeProtocol (PL2303 B1248W), Pl2303Badge (picks between the two),
                        BadgeComposer (project -> slots, capacity per format),
                        BadgeTargets (USB HID, BLE, COM-port and WinUSB writers),
-                       Pl2303WinUsb (drives the PL2303 chip through WinUSB), BadgeConnectionService
+                       Pl2303WinUsb (drives the PL2303 chip through WinUSB), BadgeConnectionService,
+                       BadgeSender (one send at a time, log and errors), BadgeAgentErrors (MCP texts)
   Services/Rendering/  PixelFont, BadgeIcons, MessageRenderer (text -> pixels), ImageImporter
   Services/Preview/    BadgeAnimation, BadgePlaylist (what the badge shows at time t)
-  Services/            ProjectService (current design, autosave, files), SettingsService
-                       (facade over the library's JsonSettingsStore), Examples
+  Services/            ProjectService (the app's DesignDocument: current design, autosave, files), DrawingHistory (undo),
+                       SettingsService (facade over the library's JsonSettingsStore), Examples
   Controls/            LedPainter (sprite-blitted LED dots), LedDisplay (animated preview),
                        PixelEditor (drawing surface)
   Views/               MainPage, MessagesPage, DevicePage, SettingsPage, SlotItem

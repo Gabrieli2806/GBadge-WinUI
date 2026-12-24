@@ -15,7 +15,8 @@ public sealed class BadgeConnectionService
     public static BadgeConnectionService Instance { get; } = new();
 
     private readonly object _gate = new();
-    private readonly Dictionary<string, IBadgeTarget> _bluetooth = [];
+    private readonly BluetoothBadgeList _bluetooth = new();
+    private readonly BadgeSender _sender = new(key => Loc.Get(key), AppLog.Write);
     private List<IBadgeTarget> _usb = [];
     private BluetoothLEAdvertisementWatcher? _watcher;
     private CancellationTokenSource? _scanStop;
@@ -24,12 +25,23 @@ public sealed class BadgeConnectionService
     private string? _selectedId;
     private bool _started;
 
+    private BadgeConnectionService() => _sender.ActivityChanged += () => Raise(TargetsChanged);
+
+    /// <summary>The badges, the selected one or what the badge is being used for changed.</summary>
     public event Action? TargetsChanged;
     public event Action? ScanStateChanged;
 
     public bool IsScanning { get; private set; }
 
-    public bool IsSending { get; private set; }
+    public bool IsSending => _sender.Activity == BadgeActivity.Sending;
+
+    public bool IsSwitchingDriver => _sender.Activity == BadgeActivity.SwitchingDriver;
+
+    /// <summary>A send or a driver change is running, whoever started it: nothing else can use the badge.</summary>
+    public bool IsBusy => _sender.Activity != BadgeActivity.None;
+
+    /// <summary>What to tell the user while <see cref="IsBusy"/>.</summary>
+    public string BusyText => _sender.BusyText;
 
     /// <summary>False once Windows said there is no usable Bluetooth radio.</summary>
     public bool BluetoothAvailable { get; private set; } = true;
@@ -39,7 +51,9 @@ public sealed class BadgeConnectionService
         get
         {
             lock (_gate)
-                return [.. _usb, .. _bluetooth.Values.OrderBy(b => b.Name, StringComparer.CurrentCultureIgnoreCase)];
+                return [.. _usb, .. _bluetooth.Items
+                    .Select(b => new BluetoothBadgeTarget(b.Address, b.Name, b.Seen))
+                    .OrderBy(b => b.Name, StringComparer.CurrentCultureIgnoreCase)];
         }
     }
 
@@ -66,11 +80,7 @@ public sealed class BadgeConnectionService
         var settings = SettingsService.Instance.Settings;
         if (settings.LastBluetoothAddress is ulong known)
         {
-            lock (_gate)
-            {
-                var remembered = new BluetoothBadgeTarget(known, settings.LastBluetoothName ?? "LSLED");
-                _bluetooth[remembered.Id] = remembered;
-            }
+            lock (_gate) _bluetooth.Remember(known, settings.LastBluetoothName ?? "LSLED");
         }
 
         RefreshUsb();
@@ -206,60 +216,45 @@ public sealed class BadgeConnectionService
             || args.Advertisement.ServiceUuids.Contains(BluetoothBadgeTarget.ServiceUuid);
         if (!isBadge) return;
 
-        var target = new BluetoothBadgeTarget(args.BluetoothAddress, name);
-        bool added;
-        lock (_gate)
-        {
-            added = !_bluetooth.ContainsKey(target.Id)
-                || (_bluetooth[target.Id].Name != target.Name && name.Length > 0);
-            if (added) _bluetooth[target.Id] = target;
-        }
-        if (added) Raise(TargetsChanged);
+        bool changed;
+        lock (_gate) changed = _bluetooth.See(args.BluetoothAddress, name);
+        if (changed) Raise(TargetsChanged);
     }
 
     // ------------------------------------------------------------ sending
 
     public async Task SendAsync(IReadOnlyList<SlotPayload> slots, int brightness, IProgress<double>? progress, CancellationToken cancel = default)
     {
-        var target = Selected ?? throw new BadgeException(Loc.Get("ErrorNoBadge"));
-        if (!BadgeComposer.Fits(slots, target.Format))
-            throw new BadgeException(Loc.Get(BadgeComposer.TooLargeKey(target.Format)));
-        if (IsSending)
-            throw new BadgeException(Loc.Get("ErrorBusy"));
+        var target = Selected;
+        // A scan and a connection compete for the same radio.
+        if (target?.Link == BadgeLink.Bluetooth && !IsBusy && IsScanning) StopBluetoothScan();
+        await _sender.SendAsync(target, slots, brightness, progress, cancel);
 
-        IsSending = true;
-        Raise(TargetsChanged);
-        try
+        if (target is BluetoothBadgeTarget ble)
         {
-            // A scan and a connection compete for the same radio.
-            if (target.Link == BadgeLink.Bluetooth && IsScanning) StopBluetoothScan();
-            await target.SendAsync(slots, brightness, progress, cancel);
+            bool changed;
+            lock (_gate) changed = _bluetooth.See(ble.Address, "");
+            if (changed) Raise(TargetsChanged);
 
-            if (target is BluetoothBadgeTarget ble)
-            {
-                var settings = SettingsService.Instance.Settings;
-                settings.LastBluetoothAddress = ble.Address;
-                settings.LastBluetoothName = ble.Name;
-                SettingsService.Instance.Save();
-            }
-        }
-        catch (Exception ex) when (ex is not BadgeException and not OperationCanceledException)
-        {
-            AppLog.Write($"Send failed: {ex}");
-            throw new BadgeException(Loc.GetFormat("ErrorGeneric", ex.Message), ex);
-        }
-        finally
-        {
-            IsSending = false;
-            Raise(TargetsChanged);
+            var settings = SettingsService.Instance.Settings;
+            settings.LastBluetoothAddress = ble.Address;
+            settings.LastBluetoothName = ble.Name;
+            SettingsService.Instance.Save();
         }
     }
 
+    /// <summary>Takes the badge while its driver is changed; null when it is in use. Dispose it at the end.</summary>
+    public IDisposable? TryBeginDriverSwitch() => _sender.TryBegin(BadgeActivity.SwitchingDriver);
+
+    /// <inheritdoc cref="BadgeSender.CloseAsync"/>
+    public Task CloseAsync() => _sender.CloseAsync();
+
     public void Forget(IBadgeTarget target)
     {
-        lock (_gate) _bluetooth.Remove(target.Id);
+        if (target is not BluetoothBadgeTarget ble) return;
+        lock (_gate) _bluetooth.Forget(ble.Address);
         var settings = SettingsService.Instance.Settings;
-        if (target is BluetoothBadgeTarget ble && settings.LastBluetoothAddress == ble.Address)
+        if (settings.LastBluetoothAddress == ble.Address)
         {
             settings.LastBluetoothAddress = null;
             settings.LastBluetoothName = null;
